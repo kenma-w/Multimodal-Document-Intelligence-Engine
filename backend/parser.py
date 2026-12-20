@@ -185,6 +185,7 @@ class Parser:
             store.save_json(folder / "content.json", items)
             doc.content_count = len(items)
             doc.status = "ready"
+            doc.visual_status = "pending"
             doc.error = None
         except Exception:
             log.exception("ingestion_failed doc_id=%s", doc_id)

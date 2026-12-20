@@ -1,6 +1,8 @@
 import asyncio
 import hashlib
+import json
 import logging
+import re
 from contextlib import asynccontextmanager
 from pathlib import PurePosixPath
 from typing import Literal
@@ -16,6 +18,7 @@ from backend.config import Settings
 from backend.parser import InvalidPDF, Parser, validate_pdf
 from backend.schemas import Document, UploadResult
 from backend.storage import Store
+from backend.visuals import VisualProcessor
 
 log = logging.getLogger(__name__)
 
@@ -32,6 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         store = Store(settings.data_dir)
         store.recover()
         parser = Parser(settings)
+        visuals = VisualProcessor(settings)
         queue = asyncio.Queue(maxsize=settings.ingestion_queue_size)
         app.state.store = store
         app.state.queue = queue
@@ -39,13 +43,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         async def worker():
             while True:
-                doc_id = await queue.get()
+                job = await queue.get()
                 try:
-                    if doc_id is None:
+                    if job is None:
                         return
-                    await run_in_threadpool(parser.run, store, doc_id)
+                    stage, doc_id = job
+                    if stage == "ingestion":
+                        await run_in_threadpool(parser.run, store, doc_id)
+                    if store.get(doc_id).status == "ready":
+                        await run_in_threadpool(visuals.run, store, doc_id)
                 except Exception:
-                    log.exception("ingestion_worker_failed doc_id=%s", doc_id)
+                    log.exception("document_worker_failed job=%s", job)
                 finally:
                     queue.task_done()
 
@@ -113,7 +121,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 if app.state.queue.full():
                     raise HTTPException(429, "The processing queue is full. Try again shortly.", headers={"Retry-After": "10"})
                 doc = await run_in_threadpool(store.create, temp, name, digest.hexdigest(), pages)
-                app.state.queue.put_nowait(doc.doc_id)
+                app.state.queue.put_nowait(("ingestion", doc.doc_id))
             return UploadResult(**doc.model_dump())
         finally:
             temp.unlink(missing_ok=True)
@@ -130,7 +138,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.delete("/api/documents/{doc_id}", status_code=204)
     def delete(doc_id: str):
         doc = get_doc(doc_id)
-        if doc.status == "processing":
+        if doc.status == "processing" or doc.visual_status in ("pending", "processing"):
             raise HTTPException(409, "The document is still processing.")
         app.state.store.delete(doc_id)
 
@@ -148,6 +156,47 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not path.is_file():
             raise HTTPException(409, "Extracted content is missing. Delete and re-upload this PDF.")
         return FileResponse(path, media_type="application/json")
+
+    @app.post("/api/documents/{doc_id}/visuals", response_model=Document, status_code=202)
+    async def process_visuals(doc_id: str):
+        if not settings.gemini_api_key.get_secret_value().strip():
+            raise HTTPException(503, "Configure GEMINI_API_KEY and restart the server.")
+        async with app.state.upload_lock:
+            doc = get_doc(doc_id)
+            if doc.status != "ready" or doc.visual_status in ("pending", "processing"):
+                raise HTTPException(409, "The document is still processing or ingestion failed.")
+            if app.state.queue.full():
+                raise HTTPException(429, "The processing queue is full. Try again shortly.")
+            doc.visual_status = "processing"
+            doc.visual_error = None
+            await run_in_threadpool(app.state.store.save, doc)
+            app.state.queue.put_nowait(("visuals", doc_id))
+        return doc
+
+    @app.get("/api/documents/{doc_id}/visuals")
+    def visual_regions(doc_id: str):
+        get_doc(doc_id)
+        path = app.state.store.path(doc_id) / "visuals.json"
+        if not path.is_file():
+            raise HTTPException(409, "Visual extraction is not available yet.")
+        return FileResponse(path, media_type="application/json")
+
+    @app.get("/api/documents/{doc_id}/regions/{region_id}/image")
+    def region_image(doc_id: str, region_id: str):
+        get_doc(doc_id)
+        if not re.fullmatch(r"v[1-9][0-9]*", region_id):
+            raise HTTPException(404, "Visual region not found.")
+        folder = app.state.store.path(doc_id)
+        manifest = folder / "visuals.json"
+        if not manifest.is_file():
+            raise HTTPException(409, "Visual extraction is not available yet.")
+        regions = json.loads(manifest.read_text(encoding="utf-8"))
+        if not any(region["region_id"] == region_id for region in regions):
+            raise HTTPException(404, "Visual region not found.")
+        path = folder / "regions" / f"{region_id}.png"
+        if not path.is_file():
+            raise HTTPException(404, "Visual image is missing. Retry visual processing.")
+        return FileResponse(path, media_type="image/png")
 
     @app.get("/api/documents/{doc_id}/pages/{page}/image")
     def page_image(doc_id: str, page: int):

@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -12,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = Field(default="gemini-3.8-flash", min_length=1)
+    gemini_model: str = Field(default="gemini-3.5-flash", min_length=1)
     embedding_model: str = Field(
         default="sentence-transformers/all-MiniLM-L6-v2", min_length=1
     )
@@ -22,6 +23,11 @@ class Settings(BaseSettings):
     ingestion_queue_size: int = Field(default=3, gt=0)
     parse_timeout_seconds: int = Field(default=300, gt=0)
     render_dpi: int = Field(default=120, ge=72, le=200)
+    visual_workers: int = Field(default=2, ge=1, le=4)
+    max_visual_regions: int = Field(default=80, ge=1, le=500)
+    gemini_timeout_seconds: int = Field(default=90, ge=5, le=180)
+    gemini_attempts: int = Field(default=3, ge=1, le=5)
+    gemini_thinking_level: Literal["LOW", "MEDIUM", "HIGH", "default"] = "LOW"
     data_dir: Path = ROOT / "data"
     frontend_origin: AnyHttpUrl = AnyHttpUrl("http://localhost:5173")
     gemini_input_usd_per_million: float | None = Field(default=None, ge=0)

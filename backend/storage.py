@@ -72,6 +72,10 @@ class Store:
                 doc.status = "failed"
                 doc.error = "Processing was interrupted. Delete and re-upload this PDF to retry."
                 self.save(doc)
+            if doc.visual_status in ("pending", "processing"):
+                doc.visual_status = "failed"
+                doc.visual_error = "Visual processing was interrupted. Retry visual processing."
+                self.save(doc)
         for path in (self.root / "staging").glob("*.pdf"):
             path.unlink()
 
