@@ -28,3 +28,7 @@ tmp/
 .idea/
 .DS_Store
 docs/
+/tests/
+/evaluation/
+/frontend/tests/
+/pytest.ini

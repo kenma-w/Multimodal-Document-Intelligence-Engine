@@ -18,9 +18,7 @@ Backend: Python 3.13, FastAPI, Pydantic and Uvicorn. Processing: PyMuPDF, Doclin
 
 ```text
 backend/       API, parsing, visuals, retrieval, calculations, reasoning, storage, configuration, logging
-frontend/      React application and Playwright browser check
-tests/         API, extraction, retrieval, calculation, grounding and reliability tests
-evaluation/    Reproducible PDF generator, 25 questions, runner and actual results
+frontend/      React application
 data/          Runtime PDFs, images, metadata and indexes; generated and ignored
 ```
 
@@ -133,51 +131,17 @@ Search body: `{"query":"invoice INV-2042","top_k":3,"expand_context":true}`. Ask
 
 Invalid uploads/questions, missing documents, damaged or stale indexes, queue saturation and provider failures return actionable errors. Bounds use PDF points from the top-left corner; pages are one-based; rendered images have a maximum edge of 2400 pixels. Swagger exposes request schemas and responses.
 
-## Tests and evaluation
+## Verification
 
-From the repository root:
+Check the installed Python dependencies from the repository root:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m pytest -q -m integration
-.\.venv\Scripts\python.exe -m pytest -q -m "integration or not integration"
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-The default suite excludes integration tests. Integration tests run real local extraction/embedding models; tests marked `gemini` send generated samples to Gemini and incur API usage. They explicitly skip if the key is missing. Use `-m "integration and not gemini"` for local integrations only.
+From `frontend/`, run `npm.cmd run build` to verify the production bundle and `npm.cmd audit --omit=dev` to check production dependencies.
 
-With both services running, from `frontend/` run `npm.cmd run test:e2e`. It generates and uploads its own finance fixture, waits for indexing, asks a real model-backed question, follows/highlights evidence, checks duplicate upload and mobile layout, and exercises empty/network-error states. Windows uses installed Edge. Elsewhere run `npx playwright install chromium` first, or set `BROWSER_CHANNEL` for an installed browser. `PYTHON` can override the fixture generator's default `.venv` executable.
-
-Actual final verification: **83 backend tests passed**, including real Gemini visual/answer pipelines; 8 upstream Docling deprecation warnings. The production frontend build and real Edge browser test passed. Python dependency checks passed; the frontend production dependency audit reported no vulnerabilities.
-
-Run evaluation against the running backend:
-
-```powershell
-.\.venv\Scripts\python.exe evaluation/evaluate.py
-# Retry selected failures; prior attempts remain recorded:
-.\.venv\Scripts\python.exe evaluation/evaluate.py --only-failed
-# Or: evaluation/evaluate.py --ids 7
-```
-
-`evaluation/generate.py` creates six PDFs under ignored `data/evaluation/`: two-column text, a raster invoice, merged and continued tables, four chart types, three diagram types and a multipage financial report. The 25 expected answers/pages/evidence checks in `evaluation/questions.json` were defined before execution. The runner compares text/numbers/status, exact source-page sets and source provenance, and saves actual responses incrementally to `evaluation/results.json`. Visual keyword failures require inspection of the cited image rather than silently relaxing expected evidence.
-
-Recorded synthetic evaluation on December 20, 2026, using Gemini 3.5 Flash-Lite:
-
-| Capability | Passed |
-| --- | --- |
-| Text and multi-column layout | 3/3 |
-| Scanned invoice | 3/3 |
-| Tables, including merged headers and continuation | 4/4 |
-| Bar, line, pie and grouped charts | 4/4 |
-| Architecture, process and labelled diagrams | 3/3 |
-| Numerical reasoning | 3/3 |
-| Cross-page reasoning | 2/2 |
-| Insufficient evidence | 2/2 |
-| Ambiguous question | 1/1 |
-
-Final results: **25/25 passed; answer accuracy 100%; source-page accuracy 100%; evidence correctness 100%; abstention 2/2**. Average question latency was **7.15 seconds**, P95 **17.18 seconds**. Estimated total cost is **null** because pricing was unset. These metrics use final recorded attempts and exclude ingestion time and total retry overhead.
-
-The first run passed 23/25: one table question hit HTTP 429, then passed on retry; the failed attempt remains recorded. One diagram's text quote omitted Client, but the actual cited image showed `Client -> Gateway -> Database`. Explicit visual review accepted that evidence; the original failed automatic check remains recorded separately. These are six simple generated PDFs, not a general accuracy benchmark or proof of reliability on arbitrary reports.
+Before validation assets were removed from the repository, 83 backend tests passed, including real Gemini visual/answer pipelines. The production build and real Edge browser checks also passed. A 25-question synthetic evaluation on six generated PDFs reached 25/25 after one rate-limit retry and one explicit visual evidence review. Those results describe that small validation run, not general accuracy on arbitrary PDFs. Test suites and evaluation assets are retained locally and excluded from GitHub.
 
 ## Design choices and limits
 
