@@ -1,7 +1,8 @@
-import re
 from decimal import Decimal, InvalidOperation, localcontext
+import re
 
 from backend.schemas import Calculation
+
 
 NUMBER = re.compile(
     r"(?:(?<![\w.])|(?<=INR)|(?<=USD)|(?<=EUR)|(?<=GBP)|(?<=AUD)|(?<=CAD)|(?<=Rs\.))"

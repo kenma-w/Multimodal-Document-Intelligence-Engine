@@ -91,7 +91,7 @@ python-dotenv==1.2.4
 python-multipart==0.0.37
 python-oxmsg==0.0.2
 python-pptx==1.0.2
-pywin32==312
+pywin32==312; sys_platform == "win32"
 PyYAML==6.0.5
 rapidocr==3.10.1
 referencing==0.37.0

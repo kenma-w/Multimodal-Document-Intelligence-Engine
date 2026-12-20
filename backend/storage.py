@@ -1,13 +1,14 @@
-import json
-import logging
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 from shutil import rmtree
 from threading import RLock
 from uuid import uuid4
+import json
+import logging
+import re
 
 from backend.schemas import Document
+
 
 log = logging.getLogger(__name__)
 

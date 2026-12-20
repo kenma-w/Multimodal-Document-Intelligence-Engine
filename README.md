@@ -2,7 +2,7 @@
 
 Upload a PDF and ask questions about its text, tables, charts, diagrams or scanned pages. Answers include source pages and passages, table cells or image regions. Unsupported questions return an explicit abstention; unclear questions request clarification.
 
-The local application is complete. Deployment is deferred. Gemini credentials stay in the backend, and generated PDFs, images, indexes and secrets stay out of Git.
+The local application is complete. Deployment targets are Vercel for the frontend and Render for the backend. Gemini credentials stay in the backend, and generated PDFs, images, indexes and secrets stay out of Git.
 
 ## Capabilities and stack
 
@@ -17,9 +17,31 @@ The local application is complete. Deployment is deferred. Gemini credentials st
 Backend: Python 3.13, FastAPI, Pydantic and Uvicorn. Processing: PyMuPDF, Docling and RapidOCR through ONNX Runtime. Retrieval: Sentence Transformers `all-MiniLM-L6-v2`, FAISS and BM25 with reciprocal-rank fusion. Reasoning: official Google Gen AI SDK, configurable Gemini model; tested default `gemini-3.5-flash-lite`. Frontend: React, Vite, plain CSS and Fetch. Storage: local files and JSON.
 
 ```text
-backend/       API, parsing, visuals, retrieval, calculations, reasoning, storage, configuration, logging
-frontend/      React application
-data/          Runtime PDFs, images, metadata and indexes; generated and ignored
+backend/
+  main.py              Application factory
+  lifespan.py          Background processing lifecycle
+  api/                 Document, processing, question and file routes
+  core/                Configuration, logging and Gemini response helpers
+  schemas/             Document, answer and visual schemas
+  processing/          PDF validation, layout handling and parsing
+  vision/              Region detection, visual model calls and processing
+  retrieval/           Embeddings, chunking, index persistence and hybrid search
+  reasoning/           Context, citations, model calls, calculations and answers
+  storage.py           Local metadata and document persistence
+frontend/src/
+  App.jsx              Application entry
+  pages/               Workspace page composition
+  components/
+    layout/            Shared page shell and notifications
+    documents/         Upload, selection, processing status and page preview
+    questions/         Question form, answers, evidence and table cells
+  hooks/               Document state/polling and question history
+  services/            HTTP requests and API URL handling
+  utils/               Document status helpers
+  styles/              Shared application styles
+data/                  Generated PDFs, images, models and indexes; ignored
+render.yaml            Render backend configuration
+frontend/vercel.json   Vercel frontend configuration
 ```
 
 ## Architecture
@@ -141,7 +163,7 @@ Check the installed Python dependencies from the repository root:
 
 From `frontend/`, run `npm.cmd run build` to verify the production bundle and `npm.cmd audit --omit=dev` to check production dependencies.
 
-Before validation assets were removed from the repository, 83 backend tests passed, including real Gemini visual/answer pipelines. The production build and real Edge browser checks also passed. A 25-question synthetic evaluation on six generated PDFs reached 25/25 after one rate-limit retry and one explicit visual evidence review. Those results describe that small validation run, not general accuracy on arbitrary PDFs. Test suites and evaluation assets are retained locally and excluded from GitHub.
+Local validation covers 83 backend checks, including real Gemini visual/answer pipelines. The production build and real Edge browser checks also passed. A 25-question synthetic evaluation on six generated PDFs reached 25/25 after one rate-limit retry and one explicit visual evidence review. Those results describe that small validation run, not general accuracy on arbitrary PDFs. Test suites and evaluation assets are retained locally and excluded from GitHub.
 
 ## Design choices and limits
 
@@ -155,4 +177,26 @@ PyMuPDF provides fast validation, rendering and coordinates; Docling provides re
 - Calculations include sum, subtraction, multiplication, division, average, percentage, percentage change, min/max and comparison. Complex dimensional algebra and currency conversion are unsupported. Incompatible currencies and division by zero are rejected; displayed results use at most six decimal places.
 - This is a single-process local application without authentication, tenant isolation or durable distributed jobs. JSON/FAISS are adequate for configured limits; larger use needs transactional storage, bounded index caching and durable workers. Interrupted index generations remain until document deletion. Docling's timeout is not a hard process-kill deadline.
 
-Deployment, hosting configuration and public access are intentionally deferred.
+## Deploy to Vercel and Render
+
+The backend deployment configuration is in `render.yaml`; frontend configuration is in `frontend/vercel.json`. `VITE_API_URL` controls frontend requests, PDF links and evidence images. Leave it blank for the local Vite proxy. The backend uses one process because its queue, locks and document storage are local to that process.
+
+### Render backend
+
+1. Connect this repository to Render as a Blueprint using `render.yaml`. The repository root is the backend build root. The configuration selects native Python 3.13.17 and CPU-only PyTorch/Torchvision, then installs the pinned requirements.
+2. Review the configured `1c-2g` instance (1 CPU, 2 GB RAM) and 5 GB persistent disk before approving paid hosting. Current [Render pricing](https://render.com/pricing) lists $25/month for compute and $0.25/GB/month for disks, before Gemini usage and any additional charges. This configuration is $26.25/month at those rates. It is a starting size, not a guarantee for every PDF; monitor memory during representative uploads. Render's 512 MB free instances lack persistent disk support and are unsuitable for this filesystem-based OCR/model pipeline.
+3. Set `GEMINI_API_KEY` privately in Render and `FRONTEND_ORIGIN` to the exact production Vercel origin, including `https://` and excluding a trailing slash. Neither secret nor origin is hardcoded in the Blueprint. The default Gemini model remains configurable.
+4. Deploy one service instance. The start command binds Uvicorn to `0.0.0.0:$PORT`; healthcheck path is `/health`. Verify the public Render URL returns `{"status":"ok"}` there. Automatic deploys are disabled in the Blueprint so publication remains deliberate.
+
+The persistent disk mounts at `/var/data`. Documents are under `/var/data/documents`; Hugging Face, Torch and Docling caches also stay under `/var/data`. This preserves uploads and model downloads across replacement deployments. The first upload downloads weights and takes longer. Without a persistent disk, Render discards runtime files on restart/redeploy.
+
+### Vercel frontend
+
+1. Import this repository with Framework set to Vite and Root Directory set to `frontend`. Build command: `npm run build`; output: `dist`; install: `npm ci`.
+2. Set Production `VITE_API_URL` to the backend HTTPS origin, such as `https://your-service.onrender.com`. It is a public URL, not a credential. Keep the Gemini API key exclusively on Render; never put it in any `VITE_` variable.
+3. Deploy the frontend, then set Render's `FRONTEND_ORIGIN` to the resulting stable Vercel origin and redeploy the backend. Rebuild the frontend whenever its API URL changes because Vite embeds the value at build time.
+4. Verify upload, processing, original PDF links, page previews, questions with citations, evidence images and deletion through the hosted frontend. Preview deployments require an explicitly permitted backend origin for cross-origin calls.
+
+If a provider's GitHub integration cannot access the repository, grant access through its dashboard or use its authenticated CLI. `.vercelignore` excludes backend files, runtime data, model caches and local environment files from Vercel CLI uploads. Tests and evaluation assets remain excluded from GitHub.
+
+This application has a shared document library without authentication: visitors with API access can list, view, upload and remove documents. Use demo documents on a public instance. Private per-user documents require authentication and access controls.

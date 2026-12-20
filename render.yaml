@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: multimodal-doc-engine-api
+    runtime: python
+    plan: 1c-2g
+    region: singapore
+    autoDeployTrigger: 'off'
+    buildCommand: >-
+      python -m pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.16.0 torchvision==0.29.2 &&
+      python -m pip install -r requirements.txt
+    startCommand: python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+    healthCheckPath: /health
+    disk:
+      name: document-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.17
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: DATA_DIR
+        value: /var/data/documents
+      - key: HF_HOME
+        value: /var/data/models/huggingface
+      - key: TORCH_HOME
+        value: /var/data/models/torch
+      - key: XDG_CACHE_HOME
+        value: /var/data/cache
+      - key: DOCLING_CACHE_DIR
+        value: /var/data/cache/docling
+      - key: OMP_NUM_THREADS
+        value: '2'
+      - key: TOKENIZERS_PARALLELISM
+        value: 'false'
+      - key: PYTHONUNBUFFERED
+        value: '1'

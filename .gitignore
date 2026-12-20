@@ -32,3 +32,8 @@ docs/
 /evaluation/
 /frontend/tests/
 /pytest.ini
+.vercel/
+.railway/
+
+.vercel
+.env*
