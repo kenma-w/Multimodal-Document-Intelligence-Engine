@@ -4,6 +4,8 @@ Upload a PDF and ask questions about its text, tables, charts, diagrams or scann
 
 The local application is complete. Deployment targets are Vercel for the frontend and a temporary Cloudflare tunnel to the local backend. Gemini credentials stay in the backend, and generated PDFs, images, indexes and secrets stay out of Git.
 
+Temporary demo: [open the hosted frontend](https://multimodal-document-intelligence-en.vercel.app). An owner-provided access code is required. Availability depends on the PC and tunnel processes described below.
+
 ## Capabilities and stack
 
 - Layout-aware text extraction, column separation, selective English OCR and rendered page previews.
