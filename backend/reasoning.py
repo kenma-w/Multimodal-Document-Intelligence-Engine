@@ -269,6 +269,7 @@ class Reasoner:
                 parts.append(types.Part.from_bytes(data=entry["image"].read_bytes(), mime_type="image/png"))
         error = ModelError(502, "The model could not produce a valid structured response.")
         for attempt in range(self.settings.gemini_attempts):
+            call_started = perf_counter()
             try:
                 response = client.models.generate_content(
                     model=self.settings.gemini_model, contents=parts,
@@ -281,6 +282,8 @@ class Reasoner:
                     ),
                 )
                 usage.append(token_usage(response, self.settings))
+                log.info("inference_finished", extra={"fields": {"stage": schema.__name__, "model": self.settings.gemini_model,
+                    "attempt": attempt + 1, "latency_ms": round((perf_counter() - call_started) * 1000, 2), **usage[-1]}})
                 return schema.model_validate_json(response.text or "")
             except errors.APIError as exc:
                 status = 429 if exc.code == 429 else 504 if exc.code in (408, 504) else 503 if exc.code in (401, 403) else 502
@@ -326,7 +329,8 @@ class Reasoner:
             elapsed = round((perf_counter() - started) * 1000, 2)
             costs = [call["estimated_cost_usd"] for call in usage]
             cost = sum(costs) if all(value is not None for value in costs) else None
-            log.info("answer_finished doc_id=%s status=%s latency_ms=%s model=%s", doc_id, status, elapsed, self.settings.gemini_model)
+            log.info("answer_finished", extra={"fields": {"doc_id": doc_id, "status": status, "latency_ms": elapsed,
+                "model": self.settings.gemini_model, "estimated_cost_usd": cost, "usage": usage, "timings": timings}})
             return AnswerResponse(answer=answer, source_pages=sorted({item["page"] for item in evidence}),
                 evidence=evidence, evidence_status=status, latency_ms=elapsed, estimated_cost_usd=cost,
                 model=self.settings.gemini_model, usage=usage, timings=timings,
@@ -398,7 +402,10 @@ class Reasoner:
                             raise EvidenceError("A sufficient answer must include supported claims.")
                         for claim in plan.claims:
                             citations = [validate_citation(citation, context, doc) for citation in claim.citations]
-                            supported_numbers = [value for citation in citations for value in numbers(citation["content"])]
+                            supported_numbers = [value for citation in citations
+                                for text in [citation["content"], *[cell["text"] for cell in citation["cells"]
+                                    if cell.get("column_header") or cell.get("row_header")]]
+                                for value in numbers(text)]
                             if any(value not in supported_numbers for value in numbers(claim.text)):
                                 raise EvidenceError("A numeric claim is not present in its cited evidence; use a calculation for derived values.")
                             evidence.extend(citations)

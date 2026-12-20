@@ -255,7 +255,8 @@ class VisualProcessor:
                 ) as client:
                     def process(region):
                         result = describe(client, self.settings, folder / region["image_path"], region["caption"])
-                        log.info("visual_finished doc_id=%s region=%s status=%s latency_ms=%s", doc_id, region["region_id"], result["status"], result["latency_ms"])
+                        log.info("visual_finished", extra={"fields": {"doc_id": doc_id, "region_id": region["region_id"],
+                            "status": result["status"], "latency_ms": result["latency_ms"], "model": self.settings.gemini_model, "usage": result["usage"]}})
                         return result
 
                     with ThreadPoolExecutor(max_workers=self.settings.visual_workers) as pool:
@@ -294,3 +295,6 @@ class VisualProcessor:
         finally:
             doc.timings["visual_ms"] = round((perf_counter() - started) * 1000, 2)
             store.save(doc)
+            log.info("visual_processing_finished", extra={"fields": {"doc_id": doc_id,
+                "status": doc.visual_status, "region_count": doc.visual_count, "model": self.settings.gemini_model,
+                "latency_ms": doc.timings["visual_ms"], "estimated_cost_usd": doc.visual_cost_usd}})

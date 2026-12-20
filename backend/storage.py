@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -7,6 +8,12 @@ from threading import RLock
 from uuid import uuid4
 
 from backend.schemas import Document
+
+log = logging.getLogger(__name__)
+
+
+class StoredDataError(ValueError):
+    pass
 
 
 class Store:
@@ -19,13 +26,16 @@ class Store:
     def path(self, doc_id: str) -> Path:
         if not re.fullmatch(r"[0-9a-f]{32}", doc_id):
             raise FileNotFoundError(doc_id)
-        return self.root / doc_id
+        path = self.root / doc_id
+        if not path.resolve().is_relative_to(self.root.resolve()):
+            raise FileNotFoundError(doc_id)
+        return path
 
     def save_json(self, path: Path, data):
         with self.lock:
             temp = path.with_suffix(f".{uuid4().hex}.tmp")
             try:
-                temp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                temp.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False), encoding="utf-8")
                 temp.replace(path)
             finally:
                 temp.unlink(missing_ok=True)
@@ -33,17 +43,25 @@ class Store:
     def get(self, doc_id: str) -> Document:
         with self.lock:
             path = self.path(doc_id) / "metadata.json"
-            return Document.model_validate_json(path.read_text(encoding="utf-8"))
+            try:
+                doc = Document.model_validate_json(path.read_text(encoding="utf-8"))
+                if doc.doc_id != doc_id:
+                    raise ValueError("Document ID mismatch")
+                return doc
+            except ValueError as exc:
+                raise StoredDataError("Document metadata is damaged. Restore it or re-upload the PDF.") from exc
 
     def save(self, doc: Document):
         self.save_json(self.path(doc.doc_id) / "metadata.json", doc.model_dump())
 
     def list_docs(self) -> list[Document]:
         with self.lock:
-            docs = [
-                Document.model_validate_json(path.read_text(encoding="utf-8"))
-                for path in self.root.glob("*/metadata.json")
-            ]
+            docs = []
+            for path in self.root.glob("*/metadata.json"):
+                try:
+                    docs.append(self.get(path.parent.name))
+                except (StoredDataError, FileNotFoundError):
+                    log.warning("metadata_unreadable", extra={"fields": {"doc_id": path.parent.name}})
         return sorted(docs, key=lambda doc: doc.created_at, reverse=True)
 
     def create(self, temp: Path, name: str, file_hash: str, pages: list[dict]) -> Document:

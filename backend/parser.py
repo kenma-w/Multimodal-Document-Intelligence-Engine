@@ -194,7 +194,8 @@ class Parser:
         finally:
             doc.timings["ingestion_ms"] = round((perf_counter() - started) * 1000, 2)
             store.save(doc)
-            log.info("ingestion_finished doc_id=%s status=%s pages=%s timings=%s", doc_id, doc.status, doc.page_count, doc.timings)
+            log.info("ingestion_finished", extra={"fields": {"doc_id": doc_id, "status": doc.status,
+                "page_count": doc.page_count, **doc.timings}})
 
     def extract(self, parsed, doc_id: str) -> list[dict]:
         from docling_core.types.doc import PictureItem, TableItem, TextItem

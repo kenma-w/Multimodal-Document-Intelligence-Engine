@@ -264,7 +264,8 @@ class Retriever:
         finally:
             doc.timings["index_ms"] = round((perf_counter() - started) * 1000, 2)
             store.save(doc)
-            log.info("index_finished doc_id=%s status=%s chunks=%s", doc_id, doc.index_status, doc.chunk_count)
+            log.info("index_finished", extra={"fields": {"doc_id": doc_id, "status": doc.index_status,
+                "chunk_count": doc.chunk_count, "model": self.settings.embedding_model, **doc.timings}})
 
     def load(self, store: Store, doc_id: str):
         try:
@@ -334,7 +335,7 @@ class Retriever:
         doc = store.get(doc_id)
         warnings = [doc.visual_error] if doc.visual_status in ("failed", "unavailable") and doc.visual_error else []
         elapsed = round((perf_counter() - started) * 1000, 2)
-        log.info("retrieval_finished doc_id=%s results=%s latency_ms=%s", doc_id, len(results), elapsed)
+        log.info("retrieval_finished", extra={"fields": {"doc_id": doc_id, "result_count": len(results), "latency_ms": elapsed}})
         return {"doc_id": doc_id, "query": query, "results": results, "latency_ms": elapsed, "warnings": warnings}
 
     @staticmethod

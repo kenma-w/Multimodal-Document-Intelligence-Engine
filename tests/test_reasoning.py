@@ -189,6 +189,31 @@ def test_citation_existence_does_not_prove_relevance(case, monkeypatch):
     assert reasoner.ask(store, doc.doc_id, "Who is the CEO?").evidence_status == "insufficient"
 
 
+@pytest.mark.parametrize("value,status", [(120, "sufficient"), (99, "insufficient")])
+def test_table_claim_uses_header_year_and_selected_cell(case, monkeypatch, value, status):
+    store, doc, _, reasoner = case
+    cells = [{"text": text, "row": row, "col": col, "row_span": 1, "col_span": 1,
+              "page": 1, "column_header": row == 0, "row_header": col == 0}
+             for row, values in enumerate([["Region", "2024", "2025"], ["North", "99", "120"]])
+             for col, text in enumerate(values)]
+    source = {"id": "table1", "doc_id": doc.doc_id, "page": 1, "type": "table", "source": "docling",
+              "text": "Region 2024 2025 North 99 120", "bbox": [40, 40, 550, 100],
+              "table": {"num_rows": 2, "num_cols": 3, "cells": cells, "source_pages": [1]}}
+    store.save_json(store.path(doc.doc_id) / "content.json", [source])
+    reasoner.retriever.search.return_value = {"results": [{"evidence": [{**source, "text_origin": "table_cells"}]}], "warnings": []}
+    plan = AnswerPlan(status="sufficient", claims=[{"text": f"North sales in 2025 were {value}.",
+        "citations": [{"evidence_id": "table1", "quote": "120", "row": 1, "col": 2}]}],
+        calculation=None, clarification="", missing_queries=[])
+    generate = Mock(side_effect=lambda _, schema, *args: plan if schema is AnswerPlan else
+                    Verification(supported=True, contradictory=False, reason="Year and value agree"))
+    monkeypatch.setattr(reasoner, "generate", generate)
+    actual = reasoner.ask(store, doc.doc_id, "What were North sales in 2025?")
+    assert actual.evidence_status == status
+    assert generate.call_count == 2
+    if status == "sufficient":
+        assert any(cell["text"] == "2025" for cell in actual.evidence[0]["cells"])
+
+
 def test_malformed_model_output_is_a_processing_error(case, monkeypatch):
     _, _, _, reasoner = case
     client = Mock()

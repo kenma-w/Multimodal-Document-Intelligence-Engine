@@ -5,22 +5,24 @@ import logging
 import re
 from contextlib import asynccontextmanager
 from pathlib import PurePosixPath
+from time import perf_counter
 from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 from backend.config import Settings
+from backend.observability import configure_logging
 from backend.parser import InvalidPDF, Parser, validate_pdf
 from backend.calculations import EvidenceError
 from backend.reasoning import ModelError, Reasoner
 from backend.retrieval import IndexUnavailable, InvalidQuery, Retriever
 from backend.schemas import AnswerResponse, AskRequest, Document, SearchRequest, UploadResult
-from backend.storage import Store
+from backend.storage import Store, StoredDataError
 from backend.visuals import VisualProcessor
 
 log = logging.getLogger(__name__)
@@ -32,6 +34,7 @@ class Health(BaseModel):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
+    configure_logging()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -79,10 +82,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="Multimodal Document Intelligence Engine",
-        version="0.1.0",
+        version="1.0.0",
         lifespan=lifespan,
     )
     app.state.settings = settings
+
+    @app.middleware("http")
+    async def request_metrics(request, call_next):
+        started = perf_counter()
+        response = await call_next(request)
+        if request.method != "GET" or response.status_code >= 400:
+            log.info("http_request", extra={"fields": {"method": request.method, "path": request.url.path,
+                "status": response.status_code, "latency_ms": round((perf_counter() - started) * 1000, 2)}})
+        return response
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(request, exc):
+        log.error("unhandled_request_error", extra={"fields": {"path": request.url.path, "error_type": type(exc).__name__}})
+        return JSONResponse(status_code=500, content={"detail": "An internal processing error occurred. Check server logs and retry."})
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[str(settings.frontend_origin).rstrip("/")],
@@ -99,6 +117,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return app.state.store.get(doc_id)
         except FileNotFoundError:
             raise HTTPException(404, "Document not found.") from None
+        except StoredDataError as exc:
+            raise HTTPException(409, str(exc)) from None
 
     @app.post("/api/documents", response_model=UploadResult, status_code=202)
     async def upload(response: Response, file: UploadFile = File(...)):
@@ -161,7 +181,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/documents/{doc_id}/file")
     def original(doc_id: str):
         doc = get_doc(doc_id)
-        return FileResponse(app.state.store.path(doc_id) / "original.pdf", media_type="application/pdf", filename=doc.name, content_disposition_type="inline")
+        path = app.state.store.path(doc_id) / "original.pdf"
+        if not path.is_file():
+            raise HTTPException(409, "The original PDF is missing. Restore it or re-upload the document.")
+        return FileResponse(path, media_type="application/pdf", filename=doc.name, content_disposition_type="inline")
 
     @app.get("/api/documents/{doc_id}/content")
     def content(doc_id: str):

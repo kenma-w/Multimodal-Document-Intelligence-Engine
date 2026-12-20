@@ -1,0 +1,3450 @@
+{
+  "generated_at": "2026-12-20T16:09:49.842681+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "comparison": "Expected answer terms/numbers, exact source-page sets, expected evidence terms and source-ID provenance; manual overrides are explicitly recorded.",
+  "summary": {
+    "total": 25,
+    "executed": 25,
+    "passed": 25,
+    "answer_accuracy": 1.0,
+    "source_page_accuracy": 1.0,
+    "evidence_correctness": 1.0,
+    "abstention_accuracy": 1.0,
+    "average_latency_ms": 7145.7388,
+    "p95_latency_ms": 17175.45,
+    "estimated_total_cost_usd": null,
+    "by_category": {
+      "ambiguous": {
+        "count": 1,
+        "passed": 1,
+        "pass_rate": 1.0
+      },
+      "chart": {
+        "count": 4,
+        "passed": 4,
+        "pass_rate": 1.0
+      },
+      "cross_page": {
+        "count": 2,
+        "passed": 2,
+        "pass_rate": 1.0
+      },
+      "diagram": {
+        "count": 3,
+        "passed": 3,
+        "pass_rate": 1.0
+      },
+      "insufficient": {
+        "count": 2,
+        "passed": 2,
+        "pass_rate": 1.0
+      },
+      "numerical": {
+        "count": 3,
+        "passed": 3,
+        "pass_rate": 1.0
+      },
+      "scan": {
+        "count": 3,
+        "passed": 3,
+        "pass_rate": 1.0
+      },
+      "table": {
+        "count": 4,
+        "passed": 4,
+        "pass_rate": 1.0
+      },
+      "text": {
+        "count": 3,
+        "passed": 3,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "results": [
+    {
+      "id": 1,
+      "document": "eval_native.pdf",
+      "category": "text",
+      "question": "Which division expanded online sales?",
+      "expected_answer": "North",
+      "answer_groups": [
+        [
+          "north"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "north"
+        ],
+        [
+          "online"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "North division expanded online sales.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "bb0029c110394219a8df575962529223-c3",
+          "page": 1,
+          "type": "text",
+          "reference": null,
+          "content": "North expanded online sales.",
+          "bbox": [
+            50.0,
+            133.84,
+            218.36,
+            145.87
+          ],
+          "image_url": "/api/documents/bb0029c110394219a8df575962529223/pages/1/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 7436.51,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "bb0029c110394219a8df575962529223",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 55.21,
+        "parse_ms": 77743.57,
+        "ocr_ms": 16.67,
+        "ingestion_ms": 77809.54,
+        "visual_ms": 15.31,
+        "embedding_ms": 32.86,
+        "index_ms": 100.94
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 2,
+      "document": "eval_native.pdf",
+      "category": "text",
+      "question": "How many retail stores did South open?",
+      "expected_answer": "7 stores",
+      "expected_number": 7,
+      "answer_groups": [
+        [
+          "7"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "south"
+        ],
+        [
+          "7"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "South opened 7 retail stores.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "bb0029c110394219a8df575962529223-c7",
+          "page": 1,
+          "type": "text",
+          "reference": null,
+          "content": "South opened 7 retail stores.",
+          "bbox": [
+            320.0,
+            133.84,
+            486.2,
+            145.87
+          ],
+          "image_url": "/api/documents/bb0029c110394219a8df575962529223/pages/1/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 4742.45,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "bb0029c110394219a8df575962529223",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 55.21,
+        "parse_ms": 77743.57,
+        "ocr_ms": 16.67,
+        "ingestion_ms": 77809.54,
+        "visual_ms": 15.31,
+        "embedding_ms": 32.86,
+        "index_ms": 100.94
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 3,
+      "document": "eval_native.pdf",
+      "category": "text",
+      "question": "Within how many days of delivery are refund requests accepted?",
+      "expected_answer": "14 days",
+      "expected_number": 14,
+      "answer_groups": [
+        [
+          "14"
+        ]
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_evidence": [
+        [
+          "14"
+        ],
+        [
+          "refund"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "Refund requests are accepted within 14 days of delivery.",
+      "actual_pages": [
+        2
+      ],
+      "actual_evidence": [
+        {
+          "id": "bb0029c110394219a8df575962529223-c10",
+          "page": 2,
+          "type": "text",
+          "reference": null,
+          "content": "Refund requests are accepted within 14 days of delivery.",
+          "bbox": [
+            50.0,
+            109.95,
+            401.72,
+            122.9
+          ],
+          "image_url": "/api/documents/bb0029c110394219a8df575962529223/pages/2/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 4762.15,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "bb0029c110394219a8df575962529223",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 55.21,
+        "parse_ms": 77743.57,
+        "ocr_ms": 16.67,
+        "ingestion_ms": 77809.54,
+        "visual_ms": 15.31,
+        "embedding_ms": 32.86,
+        "index_ms": 100.94
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 4,
+      "document": "eval_scan.pdf",
+      "category": "scan",
+      "question": "What is the invoice number on the scanned invoice?",
+      "expected_answer": "INV-2042",
+      "answer_groups": [
+        [
+          "inv-2042"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "inv-2042"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "The invoice number on the scanned invoice is INV-2042.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "7299864864244421bdf34a196bf16eb3-v1",
+          "page": 1,
+          "type": "text",
+          "reference": null,
+          "content": "Invoice number: INV-2042",
+          "bbox": [
+            0,
+            0,
+            595.0,
+            842.0
+          ],
+          "image_url": "/api/documents/7299864864244421bdf34a196bf16eb3/regions/v1/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 4990.24,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "7299864864244421bdf34a196bf16eb3",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 63.28,
+        "parse_ms": 2840.76,
+        "ocr_ms": 1533.28,
+        "ingestion_ms": 2937.4,
+        "visual_ms": 4397.38,
+        "embedding_ms": 28.34,
+        "index_ms": 57.6
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 5,
+      "document": "eval_scan.pdf",
+      "category": "scan",
+      "question": "What is the total amount on the scanned invoice?",
+      "expected_answer": "INR 4500",
+      "expected_number": 4500,
+      "answer_groups": [
+        [
+          "inr",
+          "rupees",
+          "Ã¢â€šÂ¹"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "4500",
+          "4,500"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "The total amount on the scanned invoice is INR 4500.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "7299864864244421bdf34a196bf16eb3-v1",
+          "page": 1,
+          "type": "text",
+          "reference": null,
+          "content": "Total amount: INR 4500",
+          "bbox": [
+            0,
+            0,
+            595.0,
+            842.0
+          ],
+          "image_url": "/api/documents/7299864864244421bdf34a196bf16eb3/regions/v1/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 7135.77,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "7299864864244421bdf34a196bf16eb3",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 63.28,
+        "parse_ms": 2840.76,
+        "ocr_ms": 1533.28,
+        "ingestion_ms": 2937.4,
+        "visual_ms": 4397.38,
+        "embedding_ms": 28.34,
+        "index_ms": 57.6
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 6,
+      "document": "eval_scan.pdf",
+      "category": "scan",
+      "question": "Who is the vendor on the scanned invoice?",
+      "expected_answer": "Aster Supplies",
+      "answer_groups": [
+        [
+          "aster"
+        ],
+        [
+          "supplies"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "aster"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "The vendor on the scanned invoice is Aster Supplies.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "7299864864244421bdf34a196bf16eb3-v1",
+          "page": 1,
+          "type": "text",
+          "reference": null,
+          "content": "Vendor: Aster Supplies",
+          "bbox": [
+            0,
+            0,
+            595.0,
+            842.0
+          ],
+          "image_url": "/api/documents/7299864864244421bdf34a196bf16eb3/regions/v1/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 3676.06,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "7299864864244421bdf34a196bf16eb3",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 63.28,
+        "parse_ms": 2840.76,
+        "ocr_ms": 1533.28,
+        "ingestion_ms": 2937.4,
+        "visual_ms": 4397.38,
+        "embedding_ms": 28.34,
+        "index_ms": 57.6
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 7,
+      "document": "eval_tables.pdf",
+      "category": "table",
+      "question": "What is North's sales value in the 2025 column of the merged-header sales table?",
+      "expected_answer": "120 USD",
+      "expected_number": 120,
+      "answer_groups": [
+        [
+          "120"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "north"
+        ],
+        [
+          "2025"
+        ],
+        [
+          "120"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "North's sales value in the 2025 column is 120 USD.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "cf6f7aff53af44b78633e4f6e74fb644-c3",
+          "page": 1,
+          "type": "table",
+          "reference": null,
+          "content": "120",
+          "bbox": [
+            50.51,
+            200.56,
+            539.07,
+            404.54
+          ],
+          "image_url": "/api/documents/cf6f7aff53af44b78633e4f6e74fb644/pages/1/image",
+          "cells": [
+            {
+              "text": "Region",
+              "row": 0,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                108.59,
+                210.56,
+                168.49,
+                237.51
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "Sales (USD)",
+              "row": 0,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 2,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                332.9,
+                210.56,
+                431.16,
+                237.51
+              ],
+              "column_headers": [
+                "Sales (USD)"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "2024",
+              "row": 1,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                282.71,
+                261.16,
+                324.9,
+                288.11
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2024"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "2025",
+              "row": 1,
+              "col": 2,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                439.15,
+                261.16,
+                481.34,
+                288.11
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2025"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "North",
+              "row": 2,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                66.0,
+                311.78,
+                112.22,
+                338.22
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "100",
+              "row": 2,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                240.12,
+                311.78,
+                270.47,
+                338.22
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2024"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "120",
+              "row": 2,
+              "col": 2,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                396.56,
+                311.78,
+                426.91,
+                338.22
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2025"
+              ],
+              "row_headers": []
+            }
+          ]
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 17175.45,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "cf6f7aff53af44b78633e4f6e74fb644",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "usage": [
+        {
+          "input_tokens": 6409,
+          "output_tokens": 153,
+          "thinking_tokens": null,
+          "cached_tokens": null,
+          "estimated_cost_usd": null
+        },
+        {
+          "input_tokens": 7032,
+          "output_tokens": 58,
+          "thinking_tokens": null,
+          "cached_tokens": null,
+          "estimated_cost_usd": null
+        }
+      ],
+      "timings": {
+        "retrieval_ms": 7629.54,
+        "reasoning_ms": 7249.77,
+        "verification_ms": 2234.83
+      },
+      "doc_timings": {
+        "render_ms": 139.77,
+        "parse_ms": 5345.1,
+        "ocr_ms": 18.19,
+        "ingestion_ms": 5510.85,
+        "visual_ms": 23.47,
+        "embedding_ms": 125.91,
+        "index_ms": 178.93
+      },
+      "visual_status": "ready",
+      "manual_review_required": false,
+      "previous_attempts": [
+        {
+          "actual_answer": null,
+          "actual_status": null,
+          "passed": false,
+          "error": "Client error '429 Too Many Requests' for url 'http://127.0.0.1:8000/api/documents/cf6f7aff53af44b78633e4f6e74fb644/ask'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+          "latency_ms": 14400.13
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "document": "eval_tables.pdf",
+      "category": "table",
+      "question": "Calculate total 2025 sales for North and South from the merged-header sales table.",
+      "expected_answer": "210 USD",
+      "expected_number": 210,
+      "answer_groups": [
+        [
+          "210"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "120"
+        ],
+        [
+          "90"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "Total 2025 sales for North and South: 210 USD.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "cf6f7aff53af44b78633e4f6e74fb644-c3",
+          "page": 1,
+          "type": "table",
+          "reference": null,
+          "content": "120",
+          "bbox": [
+            50.51,
+            200.56,
+            539.07,
+            404.54
+          ],
+          "image_url": "/api/documents/cf6f7aff53af44b78633e4f6e74fb644/pages/1/image",
+          "cells": [
+            {
+              "text": "Region",
+              "row": 0,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                108.59,
+                210.56,
+                168.49,
+                237.51
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "Sales (USD)",
+              "row": 0,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 2,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                332.9,
+                210.56,
+                431.16,
+                237.51
+              ],
+              "column_headers": [
+                "Sales (USD)"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "2024",
+              "row": 1,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                282.71,
+                261.16,
+                324.9,
+                288.11
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2024"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "2025",
+              "row": 1,
+              "col": 2,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                439.15,
+                261.16,
+                481.34,
+                288.11
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2025"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "North",
+              "row": 2,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                66.0,
+                311.78,
+                112.22,
+                338.22
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "100",
+              "row": 2,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                240.12,
+                311.78,
+                270.47,
+                338.22
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2024"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "120",
+              "row": 2,
+              "col": 2,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                396.56,
+                311.78,
+                426.91,
+                338.22
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2025"
+              ],
+              "row_headers": []
+            }
+          ]
+        },
+        {
+          "id": "cf6f7aff53af44b78633e4f6e74fb644-c3",
+          "page": 1,
+          "type": "table",
+          "reference": null,
+          "content": "90",
+          "bbox": [
+            50.51,
+            200.56,
+            539.07,
+            404.54
+          ],
+          "image_url": "/api/documents/cf6f7aff53af44b78633e4f6e74fb644/pages/1/image",
+          "cells": [
+            {
+              "text": "Region",
+              "row": 0,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                108.59,
+                210.56,
+                168.49,
+                237.51
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "Sales (USD)",
+              "row": 0,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 2,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                332.9,
+                210.56,
+                431.16,
+                237.51
+              ],
+              "column_headers": [
+                "Sales (USD)"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "2024",
+              "row": 1,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                282.71,
+                261.16,
+                324.9,
+                288.11
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2024"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "2025",
+              "row": 1,
+              "col": 2,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                439.15,
+                261.16,
+                481.34,
+                288.11
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2025"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "South",
+              "row": 3,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                66.0,
+                362.38,
+                111.79,
+                388.82
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "70",
+              "row": 3,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                240.12,
+                362.38,
+                260.35,
+                388.82
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2024"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "90",
+              "row": 3,
+              "col": 2,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 1,
+              "bbox": [
+                396.56,
+                362.38,
+                416.79,
+                388.82
+              ],
+              "column_headers": [
+                "Sales (USD)",
+                "2025"
+              ],
+              "row_headers": []
+            }
+          ]
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 11249.9,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "cf6f7aff53af44b78633e4f6e74fb644",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "Total 2025 sales for North and South: 210 USD.",
+        "result": "210",
+        "unit": "USD",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "sum",
+            "inputs": [
+              "o1",
+              "o2"
+            ],
+            "input_values": [
+              "120",
+              "90"
+            ],
+            "input_units": [
+              "USD",
+              "USD"
+            ],
+            "result": "210",
+            "unit": "USD",
+            "winners": []
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "North 2025 sales",
+            "evidence_id": "cf6f7aff53af44b78633e4f6e74fb644-c3",
+            "quote": "120",
+            "value": "120",
+            "unit": "USD",
+            "row": 2,
+            "col": 2,
+            "visual_index": null
+          },
+          {
+            "id": "o2",
+            "label": "South 2025 sales",
+            "evidence_id": "cf6f7aff53af44b78633e4f6e74fb644-c3",
+            "quote": "90",
+            "value": "90",
+            "unit": "USD",
+            "row": 3,
+            "col": 2,
+            "visual_index": null
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 139.77,
+        "parse_ms": 5345.1,
+        "ocr_ms": 18.19,
+        "ingestion_ms": 5510.85,
+        "visual_ms": 23.47,
+        "embedding_ms": 125.91,
+        "index_ms": 178.93
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 9,
+      "document": "eval_tables.pdf",
+      "category": "table",
+      "question": "Calculate the maximum revenue using both pages of the continued regional revenue table. Which region wins?",
+      "expected_answer": "West, 300 USD",
+      "expected_number": 300,
+      "answer_groups": [
+        [
+          "west"
+        ]
+      ],
+      "expected_pages": [
+        2,
+        3
+      ],
+      "expected_evidence": [
+        [
+          "east"
+        ],
+        [
+          "west"
+        ],
+        [
+          "300"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "Maximum regional revenue: West Revenue, 300 USD.",
+      "actual_pages": [
+        2,
+        3
+      ],
+      "actual_evidence": [
+        {
+          "id": "cf6f7aff53af44b78633e4f6e74fb644-c5",
+          "page": 2,
+          "type": "table",
+          "reference": null,
+          "content": "120",
+          "bbox": [
+            50.49,
+            640.38,
+            539.09,
+            743.26
+          ],
+          "image_url": "/api/documents/cf6f7aff53af44b78633e4f6e74fb644/pages/2/image",
+          "cells": [
+            {
+              "text": "Region",
+              "row": 0,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 2,
+              "bbox": [
+                66.0,
+                650.56,
+                125.9,
+                677.51
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "Revenue (USD)",
+              "row": 0,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 2,
+              "bbox": [
+                274.96,
+                650.56,
+                403.89,
+                677.51
+              ],
+              "column_headers": [
+                "Revenue (USD)"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "East",
+              "row": 1,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 2,
+              "bbox": [
+                66.0,
+                701.18,
+                98.89,
+                727.62
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "120",
+              "row": 1,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 2,
+              "bbox": [
+                154.94,
+                701.18,
+                185.29,
+                727.62
+              ],
+              "column_headers": [
+                "Revenue (USD)"
+              ],
+              "row_headers": []
+            }
+          ]
+        },
+        {
+          "id": "cf6f7aff53af44b78633e4f6e74fb644-c6",
+          "page": 3,
+          "type": "table",
+          "reference": null,
+          "content": "300",
+          "bbox": [
+            50.67,
+            25.41,
+            539.13,
+            128.11
+          ],
+          "image_url": "/api/documents/cf6f7aff53af44b78633e4f6e74fb644/pages/3/image",
+          "cells": [
+            {
+              "text": "Region",
+              "row": 0,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 3,
+              "bbox": [
+                66.0,
+                35.56,
+                125.9,
+                62.51
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "Revenue (USD)",
+              "row": 0,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 3,
+              "bbox": [
+                274.96,
+                35.56,
+                403.89,
+                62.51
+              ],
+              "column_headers": [
+                "Revenue (USD)"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "West",
+              "row": 1,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 3,
+              "bbox": [
+                66.0,
+                86.18,
+                104.83,
+                112.62
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "300",
+              "row": 1,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 3,
+              "bbox": [
+                154.94,
+                86.18,
+                185.29,
+                112.62
+              ],
+              "column_headers": [
+                "Revenue (USD)"
+              ],
+              "row_headers": []
+            }
+          ]
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 5451.48,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "cf6f7aff53af44b78633e4f6e74fb644",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "Maximum regional revenue: West Revenue, 300 USD.",
+        "result": "300",
+        "unit": "USD",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "max",
+            "inputs": [
+              "o1",
+              "o2"
+            ],
+            "input_values": [
+              "120",
+              "300"
+            ],
+            "input_units": [
+              "USD",
+              "USD"
+            ],
+            "result": "300",
+            "unit": "USD",
+            "winners": [
+              "West Revenue"
+            ]
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "East Revenue",
+            "evidence_id": "cf6f7aff53af44b78633e4f6e74fb644-c5",
+            "quote": "120",
+            "value": "120",
+            "unit": "USD",
+            "row": 1,
+            "col": 1,
+            "visual_index": null
+          },
+          {
+            "id": "o2",
+            "label": "West Revenue",
+            "evidence_id": "cf6f7aff53af44b78633e4f6e74fb644-c6",
+            "quote": "300",
+            "value": "300",
+            "unit": "USD",
+            "row": 1,
+            "col": 1,
+            "visual_index": null
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 139.77,
+        "parse_ms": 5345.1,
+        "ocr_ms": 18.19,
+        "ingestion_ms": 5510.85,
+        "visual_ms": 23.47,
+        "embedding_ms": 125.91,
+        "index_ms": 178.93
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 10,
+      "document": "eval_tables.pdf",
+      "category": "table",
+      "question": "Calculate total revenue across both pages of the continued regional revenue table, for East and West.",
+      "expected_answer": "420 USD",
+      "expected_number": 420,
+      "answer_groups": [
+        [
+          "420"
+        ]
+      ],
+      "expected_pages": [
+        2,
+        3
+      ],
+      "expected_evidence": [
+        [
+          "120"
+        ],
+        [
+          "300"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "Total revenue across both pages of the continued regional revenue table, for East and West: 420 USD.",
+      "actual_pages": [
+        2,
+        3
+      ],
+      "actual_evidence": [
+        {
+          "id": "cf6f7aff53af44b78633e4f6e74fb644-c5",
+          "page": 2,
+          "type": "table",
+          "reference": null,
+          "content": "120",
+          "bbox": [
+            50.49,
+            640.38,
+            539.09,
+            743.26
+          ],
+          "image_url": "/api/documents/cf6f7aff53af44b78633e4f6e74fb644/pages/2/image",
+          "cells": [
+            {
+              "text": "Region",
+              "row": 0,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 2,
+              "bbox": [
+                66.0,
+                650.56,
+                125.9,
+                677.51
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "Revenue (USD)",
+              "row": 0,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 2,
+              "bbox": [
+                274.96,
+                650.56,
+                403.89,
+                677.51
+              ],
+              "column_headers": [
+                "Revenue (USD)"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "East",
+              "row": 1,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 2,
+              "bbox": [
+                66.0,
+                701.18,
+                98.89,
+                727.62
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "120",
+              "row": 1,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 2,
+              "bbox": [
+                154.94,
+                701.18,
+                185.29,
+                727.62
+              ],
+              "column_headers": [
+                "Revenue (USD)"
+              ],
+              "row_headers": []
+            }
+          ]
+        },
+        {
+          "id": "cf6f7aff53af44b78633e4f6e74fb644-c6",
+          "page": 3,
+          "type": "table",
+          "reference": null,
+          "content": "300",
+          "bbox": [
+            50.67,
+            25.41,
+            539.13,
+            128.11
+          ],
+          "image_url": "/api/documents/cf6f7aff53af44b78633e4f6e74fb644/pages/3/image",
+          "cells": [
+            {
+              "text": "Region",
+              "row": 0,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 3,
+              "bbox": [
+                66.0,
+                35.56,
+                125.9,
+                62.51
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "Revenue (USD)",
+              "row": 0,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": true,
+              "row_header": false,
+              "row_section": false,
+              "page": 3,
+              "bbox": [
+                274.96,
+                35.56,
+                403.89,
+                62.51
+              ],
+              "column_headers": [
+                "Revenue (USD)"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "West",
+              "row": 1,
+              "col": 0,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 3,
+              "bbox": [
+                66.0,
+                86.18,
+                104.83,
+                112.62
+              ],
+              "column_headers": [
+                "Region"
+              ],
+              "row_headers": []
+            },
+            {
+              "text": "300",
+              "row": 1,
+              "col": 1,
+              "row_span": 1,
+              "col_span": 1,
+              "column_header": false,
+              "row_header": false,
+              "row_section": false,
+              "page": 3,
+              "bbox": [
+                154.94,
+                86.18,
+                185.29,
+                112.62
+              ],
+              "column_headers": [
+                "Revenue (USD)"
+              ],
+              "row_headers": []
+            }
+          ]
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 13530.21,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "cf6f7aff53af44b78633e4f6e74fb644",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "Total revenue across both pages of the continued regional revenue table, for East and West: 420 USD.",
+        "result": "420",
+        "unit": "USD",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "sum",
+            "inputs": [
+              "o1",
+              "o2"
+            ],
+            "input_values": [
+              "120",
+              "300"
+            ],
+            "input_units": [
+              "USD",
+              "USD"
+            ],
+            "result": "420",
+            "unit": "USD",
+            "winners": []
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "East revenue",
+            "evidence_id": "cf6f7aff53af44b78633e4f6e74fb644-c5",
+            "quote": "120",
+            "value": "120",
+            "unit": "USD",
+            "row": 1,
+            "col": 1,
+            "visual_index": null
+          },
+          {
+            "id": "o2",
+            "label": "West revenue",
+            "evidence_id": "cf6f7aff53af44b78633e4f6e74fb644-c6",
+            "quote": "300",
+            "value": "300",
+            "unit": "USD",
+            "row": 1,
+            "col": 1,
+            "visual_index": null
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 139.77,
+        "parse_ms": 5345.1,
+        "ocr_ms": 18.19,
+        "ingestion_ms": 5510.85,
+        "visual_ms": 23.47,
+        "embedding_ms": 125.91,
+        "index_ms": 178.93
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 11,
+      "document": "eval_charts.pdf",
+      "category": "chart",
+      "question": "Which quarter recorded the highest revenue in the quarterly bar chart, and what was the value?",
+      "expected_answer": "Q4, 30 USD million",
+      "expected_number": 30,
+      "answer_groups": [
+        [
+          "q4",
+          "quarter 4"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "q4"
+        ],
+        [
+          "30"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "Highest quarterly revenue: Q4, 30 USD million.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v1",
+          "page": 1,
+          "type": "chart",
+          "reference": null,
+          "content": "Q1 (): 10.0 USD million (exact)",
+          "bbox": [
+            20.0,
+            35.0,
+            585.0,
+            500.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v1/image",
+          "cells": [],
+          "quote": "Q1 has a value of 10.",
+          "visual_value": {
+            "category": "Q1",
+            "series": "",
+            "value": 10.0,
+            "unit": "USD million",
+            "precision": "exact",
+            "visible_label": "10"
+          }
+        },
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v1",
+          "page": 1,
+          "type": "chart",
+          "reference": null,
+          "content": "Q2 (): 20.0 USD million (exact)",
+          "bbox": [
+            20.0,
+            35.0,
+            585.0,
+            500.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v1/image",
+          "cells": [],
+          "quote": "Q2 has a value of 20.",
+          "visual_value": {
+            "category": "Q2",
+            "series": "",
+            "value": 20.0,
+            "unit": "USD million",
+            "precision": "exact",
+            "visible_label": "20"
+          }
+        },
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v1",
+          "page": 1,
+          "type": "chart",
+          "reference": null,
+          "content": "Q3 (): 15.0 USD million (exact)",
+          "bbox": [
+            20.0,
+            35.0,
+            585.0,
+            500.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v1/image",
+          "cells": [],
+          "quote": "Q3 has a value of 15.",
+          "visual_value": {
+            "category": "Q3",
+            "series": "",
+            "value": 15.0,
+            "unit": "USD million",
+            "precision": "exact",
+            "visible_label": "15"
+          }
+        },
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v1",
+          "page": 1,
+          "type": "chart",
+          "reference": null,
+          "content": "Q4 (): 30.0 USD million (exact)",
+          "bbox": [
+            20.0,
+            35.0,
+            585.0,
+            500.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v1/image",
+          "cells": [],
+          "quote": "Q4 has a value of 30.",
+          "visual_value": {
+            "category": "Q4",
+            "series": "",
+            "value": 30.0,
+            "unit": "USD million",
+            "precision": "exact",
+            "visible_label": "30"
+          }
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 12083.39,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "81ae9e40d3aa42c19e6525499b11ac0c",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "Highest quarterly revenue: Q4, 30 USD million.",
+        "result": "30",
+        "unit": "USD million",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "max",
+            "inputs": [
+              "o1",
+              "o2",
+              "o3",
+              "o4"
+            ],
+            "input_values": [
+              "10",
+              "20",
+              "15",
+              "30"
+            ],
+            "input_units": [
+              "USD million",
+              "USD million",
+              "USD million",
+              "USD million"
+            ],
+            "result": "30",
+            "unit": "USD million",
+            "winners": [
+              "Q4"
+            ]
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "Q1",
+            "evidence_id": "81ae9e40d3aa42c19e6525499b11ac0c-v1",
+            "quote": "Q1 has a value of 10.",
+            "value": "10.0",
+            "unit": "USD million",
+            "row": null,
+            "col": null,
+            "visual_index": 0
+          },
+          {
+            "id": "o2",
+            "label": "Q2",
+            "evidence_id": "81ae9e40d3aa42c19e6525499b11ac0c-v1",
+            "quote": "Q2 has a value of 20.",
+            "value": "20.0",
+            "unit": "USD million",
+            "row": null,
+            "col": null,
+            "visual_index": 1
+          },
+          {
+            "id": "o3",
+            "label": "Q3",
+            "evidence_id": "81ae9e40d3aa42c19e6525499b11ac0c-v1",
+            "quote": "Q3 has a value of 15.",
+            "value": "15.0",
+            "unit": "USD million",
+            "row": null,
+            "col": null,
+            "visual_index": 2
+          },
+          {
+            "id": "o4",
+            "label": "Q4",
+            "evidence_id": "81ae9e40d3aa42c19e6525499b11ac0c-v1",
+            "quote": "Q4 has a value of 30.",
+            "value": "30.0",
+            "unit": "USD million",
+            "row": null,
+            "col": null,
+            "visual_index": 3
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 107.99,
+        "parse_ms": 6680.17,
+        "ocr_ms": 3037.61,
+        "ingestion_ms": 6803.37,
+        "visual_ms": 9483.49,
+        "embedding_ms": 370.59,
+        "index_ms": 407.08
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 12,
+      "document": "eval_charts.pdf",
+      "category": "chart",
+      "question": "Describe the revenue trend from 2020 to 2024 in the annual line chart.",
+      "expected_answer": "Revenue increased from 10 to 30 USD million",
+      "answer_groups": [
+        [
+          "increas",
+          "rose",
+          "upward",
+          "grew",
+          "rising"
+        ]
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_evidence": [
+        [
+          "2020"
+        ],
+        [
+          "2024"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "The annual revenue increases from 10 million USD in 2020 to 30 million USD in 2024. Revenue values are 15 million USD in 2021, 20 million USD in 2022, and 25 million USD in 2023.",
+      "actual_pages": [
+        2
+      ],
+      "actual_evidence": [
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v2",
+          "page": 2,
+          "type": "chart",
+          "reference": null,
+          "content": "Revenue in 2020 is 10 million USD.",
+          "bbox": [
+            10.0,
+            40.0,
+            595.0,
+            500.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v2/image",
+          "cells": []
+        },
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v2",
+          "page": 2,
+          "type": "chart",
+          "reference": null,
+          "content": "Revenue in 2024 is 30 million USD.",
+          "bbox": [
+            10.0,
+            40.0,
+            595.0,
+            500.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v2/image",
+          "cells": []
+        },
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v2",
+          "page": 2,
+          "type": "chart",
+          "reference": null,
+          "content": "Revenue in 2021 is 15 million USD.",
+          "bbox": [
+            10.0,
+            40.0,
+            595.0,
+            500.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v2/image",
+          "cells": []
+        },
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v2",
+          "page": 2,
+          "type": "chart",
+          "reference": null,
+          "content": "Revenue in 2022 is 20 million USD.",
+          "bbox": [
+            10.0,
+            40.0,
+            595.0,
+            500.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v2/image",
+          "cells": []
+        },
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v2",
+          "page": 2,
+          "type": "chart",
+          "reference": null,
+          "content": "Revenue in 2023 is 25 million USD.",
+          "bbox": [
+            10.0,
+            40.0,
+            595.0,
+            500.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v2/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 17408.51,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "81ae9e40d3aa42c19e6525499b11ac0c",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 107.99,
+        "parse_ms": 6680.17,
+        "ocr_ms": 3037.61,
+        "ingestion_ms": 6803.37,
+        "visual_ms": 9483.49,
+        "embedding_ms": 370.59,
+        "index_ms": 407.08
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 13,
+      "document": "eval_charts.pdf",
+      "category": "chart",
+      "question": "Which category has the largest share in the sales-share pie chart, and what percentage is it?",
+      "expected_answer": "Hardware, 45%",
+      "expected_number": 45,
+      "answer_groups": [
+        [
+          "hardware"
+        ]
+      ],
+      "expected_pages": [
+        3
+      ],
+      "expected_evidence": [
+        [
+          "hardware"
+        ],
+        [
+          "45"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "Largest share determination: Hardware, 45 %.",
+      "actual_pages": [
+        3
+      ],
+      "actual_evidence": [
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v3",
+          "page": 3,
+          "type": "chart",
+          "reference": null,
+          "content": "Hardware (): 45.0 % (exact)",
+          "bbox": [
+            85.0,
+            60.0,
+            505.0,
+            540.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v3/image",
+          "cells": [],
+          "quote": "Hardware: 45.0 % (exact); label: 45%",
+          "visual_value": {
+            "category": "Hardware",
+            "series": "",
+            "value": 45.0,
+            "unit": "%",
+            "precision": "exact",
+            "visible_label": "45%"
+          }
+        },
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v3",
+          "page": 3,
+          "type": "chart",
+          "reference": null,
+          "content": "Software (): 35.0 % (exact)",
+          "bbox": [
+            85.0,
+            60.0,
+            505.0,
+            540.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v3/image",
+          "cells": [],
+          "quote": "Software: 35.0 % (exact); label: 35%",
+          "visual_value": {
+            "category": "Software",
+            "series": "",
+            "value": 35.0,
+            "unit": "%",
+            "precision": "exact",
+            "visible_label": "35%"
+          }
+        },
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v3",
+          "page": 3,
+          "type": "chart",
+          "reference": null,
+          "content": "Services (): 20.0 % (exact)",
+          "bbox": [
+            85.0,
+            60.0,
+            505.0,
+            540.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v3/image",
+          "cells": [],
+          "quote": "Services: 20.0 % (exact); label: 20%",
+          "visual_value": {
+            "category": "Services",
+            "series": "",
+            "value": 20.0,
+            "unit": "%",
+            "precision": "exact",
+            "visible_label": "20%"
+          }
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 11313.13,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "81ae9e40d3aa42c19e6525499b11ac0c",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "Largest share determination: Hardware, 45 %.",
+        "result": "45",
+        "unit": "%",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "max",
+            "inputs": [
+              "o1",
+              "o2",
+              "o3"
+            ],
+            "input_values": [
+              "45",
+              "35",
+              "20"
+            ],
+            "input_units": [
+              "%",
+              "%",
+              "%"
+            ],
+            "result": "45",
+            "unit": "%",
+            "winners": [
+              "Hardware"
+            ]
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "Hardware",
+            "evidence_id": "81ae9e40d3aa42c19e6525499b11ac0c-v3",
+            "quote": "Hardware: 45.0 % (exact); label: 45%",
+            "value": "45.0",
+            "unit": "%",
+            "row": null,
+            "col": null,
+            "visual_index": 0
+          },
+          {
+            "id": "o2",
+            "label": "Software",
+            "evidence_id": "81ae9e40d3aa42c19e6525499b11ac0c-v3",
+            "quote": "Software: 35.0 % (exact); label: 35%",
+            "value": "35.0",
+            "unit": "%",
+            "row": null,
+            "col": null,
+            "visual_index": 1
+          },
+          {
+            "id": "o3",
+            "label": "Services",
+            "evidence_id": "81ae9e40d3aa42c19e6525499b11ac0c-v3",
+            "quote": "Services: 20.0 % (exact); label: 20%",
+            "value": "20.0",
+            "unit": "%",
+            "row": null,
+            "col": null,
+            "visual_index": 2
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 107.99,
+        "parse_ms": 6680.17,
+        "ocr_ms": 3037.61,
+        "ingestion_ms": 6803.37,
+        "visual_ms": 9483.49,
+        "embedding_ms": 370.59,
+        "index_ms": 407.08
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 14,
+      "document": "eval_charts.pdf",
+      "category": "chart",
+      "question": "In the grouped quarterly output chart, which series has the higher Q2 value and what is that value?",
+      "expected_answer": "Series B, 24 units",
+      "expected_number": 24,
+      "answer_groups": [
+        [
+          "series b",
+          "b series"
+        ]
+      ],
+      "expected_pages": [
+        4
+      ],
+      "expected_evidence": [
+        [
+          "q2"
+        ],
+        [
+          "24"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "In the grouped quarterly output chart, Series B has the higher Q2 value, which is 24 units.",
+      "actual_pages": [
+        4
+      ],
+      "actual_evidence": [
+        {
+          "id": "81ae9e40d3aa42c19e6525499b11ac0c-v4",
+          "page": 4,
+          "type": "chart",
+          "reference": null,
+          "content": "Series B Q2: 24.0 units (exact); label: 24",
+          "bbox": [
+            20.0,
+            100.0,
+            580.0,
+            560.0
+          ],
+          "image_url": "/api/documents/81ae9e40d3aa42c19e6525499b11ac0c/regions/v4/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 3794.87,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "81ae9e40d3aa42c19e6525499b11ac0c",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 107.99,
+        "parse_ms": 6680.17,
+        "ocr_ms": 3037.61,
+        "ingestion_ms": 6803.37,
+        "visual_ms": 9483.49,
+        "embedding_ms": 370.59,
+        "index_ms": 407.08
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 15,
+      "document": "eval_diagrams.pdf",
+      "category": "diagram",
+      "question": "Which component receives the Client request and forwards it to the Database in the request architecture diagram?",
+      "expected_answer": "Gateway",
+      "answer_groups": [
+        [
+          "gateway"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "gateway"
+        ],
+        [
+          "client"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "Gateway receives the Client request and forwards it to the Database in the request architecture diagram.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "7f3760befbb64703a3e33d18c6eb527e-v1",
+          "page": 1,
+          "type": "diagram",
+          "reference": null,
+          "content": "Gateway -> Database: connects to. An arrow points from the Gateway box to the Database box.",
+          "bbox": [
+            0,
+            60.0,
+            595.0,
+            310.0
+          ],
+          "image_url": "/api/documents/7f3760befbb64703a3e33d18c6eb527e/regions/v1/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 5314.53,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "7f3760befbb64703a3e33d18c6eb527e",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 79.03,
+        "parse_ms": 6241.58,
+        "ocr_ms": 3948.84,
+        "ingestion_ms": 6330.32,
+        "visual_ms": 7284.21,
+        "embedding_ms": 193.1,
+        "index_ms": 228.16
+      },
+      "visual_status": "ready",
+      "manual_review_required": false,
+      "automatic_evidence_correct": false,
+      "manual_review": {
+        "reviewer": "Codex visual inspection",
+        "evidence_correct": true,
+        "note": "Inspected the actual cited regions/v1 image: Client -> Gateway -> Database is visible with both directed arrows. The quoted observation covers only Gateway -> Database, so the text keyword check missed Client; the supplied image region supports the complete answer."
+      }
+    },
+    {
+      "id": 16,
+      "document": "eval_diagrams.pdf",
+      "category": "diagram",
+      "question": "What step immediately follows Authenticate in the order processing flowchart?",
+      "expected_answer": "Validate order",
+      "answer_groups": [
+        [
+          "validate order",
+          "order validation"
+        ]
+      ],
+      "expected_pages": [
+        2
+      ],
+      "expected_evidence": [
+        [
+          "authenticate"
+        ],
+        [
+          "validate"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "The step immediately following Authenticate in the order processing flowchart is Validate order.",
+      "actual_pages": [
+        2
+      ],
+      "actual_evidence": [
+        {
+          "id": "7f3760befbb64703a3e33d18c6eb527e-v2",
+          "page": 2,
+          "type": "diagram",
+          "reference": null,
+          "content": "Authenticate -> Validate order: points to. An arrow connects Authenticate to Validate order.",
+          "bbox": [
+            0,
+            60.0,
+            595.0,
+            310.0
+          ],
+          "image_url": "/api/documents/7f3760befbb64703a3e33d18c6eb527e/regions/v2/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 7606.26,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "7f3760befbb64703a3e33d18c6eb527e",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 79.03,
+        "parse_ms": 6241.58,
+        "ocr_ms": 3948.84,
+        "ingestion_ms": 6330.32,
+        "visual_ms": 7284.21,
+        "embedding_ms": 193.1,
+        "index_ms": 228.16
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 17,
+      "document": "eval_diagrams.pdf",
+      "category": "diagram",
+      "question": "Which labelled component is between the Reservoir and the Filter in the water-system diagram?",
+      "expected_answer": "Pump",
+      "answer_groups": [
+        [
+          "pump"
+        ]
+      ],
+      "expected_pages": [
+        3
+      ],
+      "expected_evidence": [
+        [
+          "pump"
+        ],
+        [
+          "reservoir",
+          "filter"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "The Pump is between the Reservoir and the Filter in the water-system diagram.",
+      "actual_pages": [
+        3
+      ],
+      "actual_evidence": [
+        {
+          "id": "7f3760befbb64703a3e33d18c6eb527e-v3",
+          "page": 3,
+          "type": "diagram",
+          "reference": null,
+          "content": "Pump",
+          "bbox": [
+            0,
+            60.0,
+            595.0,
+            310.0
+          ],
+          "image_url": "/api/documents/7f3760befbb64703a3e33d18c6eb527e/regions/v3/image",
+          "cells": []
+        },
+        {
+          "id": "7f3760befbb64703a3e33d18c6eb527e-c6",
+          "page": 3,
+          "type": "text",
+          "reference": null,
+          "content": "Reservoir",
+          "bbox": [
+            72.92,
+            198.36,
+            137.09,
+            212.23
+          ],
+          "image_url": "/api/documents/7f3760befbb64703a3e33d18c6eb527e/pages/3/image",
+          "cells": []
+        },
+        {
+          "id": "7f3760befbb64703a3e33d18c6eb527e-c8",
+          "page": 3,
+          "type": "text",
+          "reference": null,
+          "content": "Filter",
+          "bbox": [
+            468.33,
+            198.36,
+            501.66,
+            212.23
+          ],
+          "image_url": "/api/documents/7f3760befbb64703a3e33d18c6eb527e/pages/3/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 6779.67,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "7f3760befbb64703a3e33d18c6eb527e",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 79.03,
+        "parse_ms": 6241.58,
+        "ocr_ms": 3948.84,
+        "ingestion_ms": 6330.32,
+        "visual_ms": 7284.21,
+        "embedding_ms": 193.1,
+        "index_ms": 228.16
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 18,
+      "document": "eval_finance.pdf",
+      "category": "numerical",
+      "question": "Calculate the percentage change in revenue from 2024 to 2025.",
+      "expected_answer": "20%",
+      "expected_number": 20,
+      "answer_groups": [
+        [
+          "20"
+        ]
+      ],
+      "expected_pages": [
+        1
+      ],
+      "expected_evidence": [
+        [
+          "100"
+        ],
+        [
+          "120"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "percentage change in revenue from 2024 to 2025: 20 %.",
+      "actual_pages": [
+        1
+      ],
+      "actual_evidence": [
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c2",
+          "page": 1,
+          "type": "text",
+          "reference": null,
+          "content": "Revenue in 2024 was INR 100 million.",
+          "bbox": [
+            50.0,
+            109.95,
+            287.31,
+            122.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/1/image",
+          "cells": []
+        },
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c3",
+          "page": 1,
+          "type": "text",
+          "reference": null,
+          "content": "Revenue in 2025 was INR 120 million.",
+          "bbox": [
+            50.0,
+            151.95,
+            287.31,
+            164.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/1/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 3528.97,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "ca910e95e4db4d9ca991bd898766a409",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "percentage change in revenue from 2024 to 2025: 20 %.",
+        "result": "20",
+        "unit": "%",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "percent_change",
+            "inputs": [
+              "o1",
+              "o2"
+            ],
+            "input_values": [
+              "100",
+              "120"
+            ],
+            "input_units": [
+              "INR million",
+              "INR million"
+            ],
+            "result": "20",
+            "unit": "%",
+            "winners": []
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "revenue 2024",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c2",
+            "quote": "Revenue in 2024 was INR 100 million.",
+            "value": "100",
+            "unit": "INR million",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          },
+          {
+            "id": "o2",
+            "label": "revenue 2025",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c3",
+            "quote": "Revenue in 2025 was INR 120 million.",
+            "value": "120",
+            "unit": "INR million",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 82.67,
+        "parse_ms": 3582.99,
+        "ocr_ms": 20.18,
+        "ingestion_ms": 3676.83,
+        "visual_ms": 13.07,
+        "embedding_ms": 33.11,
+        "index_ms": 62.34
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 19,
+      "document": "eval_finance.pdf",
+      "category": "numerical",
+      "question": "Calculate the combined North East and North West revenue.",
+      "expected_answer": "30 INR million",
+      "expected_number": 30,
+      "answer_groups": [
+        [
+          "30"
+        ]
+      ],
+      "expected_pages": [
+        3
+      ],
+      "expected_evidence": [
+        [
+          "12"
+        ],
+        [
+          "18"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "Combined North East and North West revenue: 30 INR million.",
+      "actual_pages": [
+        3
+      ],
+      "actual_evidence": [
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c8",
+          "page": 3,
+          "type": "text",
+          "reference": null,
+          "content": "North East revenue was INR 12 million.",
+          "bbox": [
+            50.0,
+            109.95,
+            294.3,
+            122.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/3/image",
+          "cells": []
+        },
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c9",
+          "page": 3,
+          "type": "text",
+          "reference": null,
+          "content": "North West revenue was INR 18 million.",
+          "bbox": [
+            50.0,
+            151.95,
+            298.18,
+            164.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/3/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 4458.7,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "ca910e95e4db4d9ca991bd898766a409",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "Combined North East and North West revenue: 30 INR million.",
+        "result": "30",
+        "unit": "INR million",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "sum",
+            "inputs": [
+              "o1",
+              "o2"
+            ],
+            "input_values": [
+              "12",
+              "18"
+            ],
+            "input_units": [
+              "INR million",
+              "INR million"
+            ],
+            "result": "30",
+            "unit": "INR million",
+            "winners": []
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "North East revenue",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c8",
+            "quote": "North East revenue was INR 12 million.",
+            "value": "12",
+            "unit": "INR million",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          },
+          {
+            "id": "o2",
+            "label": "North West revenue",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c9",
+            "quote": "North West revenue was INR 18 million.",
+            "value": "18",
+            "unit": "INR million",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 82.67,
+        "parse_ms": 3582.99,
+        "ocr_ms": 20.18,
+        "ingestion_ms": 3676.83,
+        "visual_ms": 13.07,
+        "embedding_ms": 33.11,
+        "index_ms": 62.34
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 20,
+      "document": "eval_finance.pdf",
+      "category": "numerical",
+      "question": "Calculate the average revenue of North East and North West.",
+      "expected_answer": "15 INR million",
+      "expected_number": 15,
+      "answer_groups": [
+        [
+          "15"
+        ]
+      ],
+      "expected_pages": [
+        3
+      ],
+      "expected_evidence": [
+        [
+          "12"
+        ],
+        [
+          "18"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "Average revenue of North East and North West: 15 INR million.",
+      "actual_pages": [
+        3
+      ],
+      "actual_evidence": [
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c8",
+          "page": 3,
+          "type": "text",
+          "reference": null,
+          "content": "North East revenue was INR 12 million.",
+          "bbox": [
+            50.0,
+            109.95,
+            294.3,
+            122.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/3/image",
+          "cells": []
+        },
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c9",
+          "page": 3,
+          "type": "text",
+          "reference": null,
+          "content": "North West revenue was INR 18 million.",
+          "bbox": [
+            50.0,
+            151.95,
+            298.18,
+            164.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/3/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 3993.94,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "ca910e95e4db4d9ca991bd898766a409",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "Average revenue of North East and North West: 15 INR million.",
+        "result": "15",
+        "unit": "INR million",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "average",
+            "inputs": [
+              "o1",
+              "o2"
+            ],
+            "input_values": [
+              "12",
+              "18"
+            ],
+            "input_units": [
+              "INR million",
+              "INR million"
+            ],
+            "result": "15",
+            "unit": "INR million",
+            "winners": []
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "North East revenue",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c8",
+            "quote": "North East revenue was INR 12 million.",
+            "value": "12",
+            "unit": "INR million",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          },
+          {
+            "id": "o2",
+            "label": "North West revenue",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c9",
+            "quote": "North West revenue was INR 18 million.",
+            "value": "18",
+            "unit": "INR million",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 82.67,
+        "parse_ms": 3582.99,
+        "ocr_ms": 20.18,
+        "ingestion_ms": 3676.83,
+        "visual_ms": 13.07,
+        "embedding_ms": 33.11,
+        "index_ms": 62.34
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 21,
+      "document": "eval_finance.pdf",
+      "category": "cross_page",
+      "question": "Calculate 2025 profit as 2025 revenue minus 2025 operating expenses.",
+      "expected_answer": "40 INR million",
+      "expected_number": 40,
+      "answer_groups": [
+        [
+          "40"
+        ]
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_evidence": [
+        [
+          "120"
+        ],
+        [
+          "80"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "2025 profit: 40 INR million.",
+      "actual_pages": [
+        1,
+        2
+      ],
+      "actual_evidence": [
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c3",
+          "page": 1,
+          "type": "text",
+          "reference": null,
+          "content": "Revenue in 2025 was INR 120 million.",
+          "bbox": [
+            50.0,
+            151.95,
+            287.31,
+            164.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/1/image",
+          "cells": []
+        },
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c5",
+          "page": 2,
+          "type": "text",
+          "reference": null,
+          "content": "Operating expenses in 2025 were INR 80 million.",
+          "bbox": [
+            50.0,
+            109.95,
+            354.23,
+            122.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/2/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 3673.84,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "ca910e95e4db4d9ca991bd898766a409",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "2025 profit: 40 INR million.",
+        "result": "40",
+        "unit": "INR million",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "subtract",
+            "inputs": [
+              "o1",
+              "o2"
+            ],
+            "input_values": [
+              "120",
+              "80"
+            ],
+            "input_units": [
+              "INR million",
+              "INR million"
+            ],
+            "result": "40",
+            "unit": "INR million",
+            "winners": []
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "2025 revenue",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c3",
+            "quote": "Revenue in 2025 was INR 120 million.",
+            "value": "120",
+            "unit": "INR million",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          },
+          {
+            "id": "o2",
+            "label": "2025 operating expenses",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c5",
+            "quote": "Operating expenses in 2025 were INR 80 million.",
+            "value": "80",
+            "unit": "INR million",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 82.67,
+        "parse_ms": 3582.99,
+        "ocr_ms": 20.18,
+        "ingestion_ms": 3676.83,
+        "visual_ms": 13.07,
+        "embedding_ms": 33.11,
+        "index_ms": 62.34
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 22,
+      "document": "eval_finance.pdf",
+      "category": "cross_page",
+      "question": "Calculate 2025 operating expense per store using the total operating store count.",
+      "expected_answer": "20 INR million per store",
+      "expected_number": 20,
+      "answer_groups": [
+        [
+          "20"
+        ]
+      ],
+      "expected_pages": [
+        2,
+        3
+      ],
+      "expected_evidence": [
+        [
+          "80"
+        ],
+        [
+          "4"
+        ]
+      ],
+      "expected_status": "sufficient",
+      "actual_answer": "2025 operating expense per store: 20 INR million.",
+      "actual_pages": [
+        2,
+        3
+      ],
+      "actual_evidence": [
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c5",
+          "page": 2,
+          "type": "text",
+          "reference": null,
+          "content": "Operating expenses in 2025 were INR 80 million.",
+          "bbox": [
+            50.0,
+            109.95,
+            354.23,
+            122.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/2/image",
+          "cells": []
+        },
+        {
+          "id": "ca910e95e4db4d9ca991bd898766a409-c10",
+          "page": 3,
+          "type": "text",
+          "reference": null,
+          "content": "Total operating stores: 4.",
+          "bbox": [
+            50.0,
+            193.95,
+            204.85,
+            206.9
+          ],
+          "image_url": "/api/documents/ca910e95e4db4d9ca991bd898766a409/pages/3/image",
+          "cells": []
+        }
+      ],
+      "actual_status": "sufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 4404.02,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "ca910e95e4db4d9ca991bd898766a409",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": {
+        "answer": "2025 operating expense per store: 20 INR million.",
+        "result": "20",
+        "unit": "INR million",
+        "steps": [
+          {
+            "id": "s1",
+            "operation": "divide",
+            "inputs": [
+              "o1",
+              "o2"
+            ],
+            "input_values": [
+              "80",
+              "4"
+            ],
+            "input_units": [
+              "INR million",
+              ""
+            ],
+            "result": "20",
+            "unit": "INR million",
+            "winners": []
+          }
+        ],
+        "approximate": false,
+        "decimal_places": 6,
+        "operands": [
+          {
+            "id": "o1",
+            "label": "2025 operating expenses",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c5",
+            "quote": "Operating expenses in 2025 were INR 80 million.",
+            "value": "80",
+            "unit": "INR million",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          },
+          {
+            "id": "o2",
+            "label": "Total operating stores",
+            "evidence_id": "ca910e95e4db4d9ca991bd898766a409-c10",
+            "quote": "Total operating stores: 4.",
+            "value": "4",
+            "unit": "",
+            "row": null,
+            "col": null,
+            "visual_index": null
+          }
+        ]
+      },
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 82.67,
+        "parse_ms": 3582.99,
+        "ocr_ms": 20.18,
+        "ingestion_ms": 3676.83,
+        "visual_ms": 13.07,
+        "embedding_ms": 33.11,
+        "index_ms": 62.34
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 23,
+      "document": "eval_finance.pdf",
+      "category": "insufficient",
+      "question": "Who is the company's CEO?",
+      "expected_answer": "Insufficient information",
+      "answer_groups": [],
+      "expected_pages": [],
+      "expected_evidence": [],
+      "expected_status": "insufficient",
+      "actual_answer": "The document does not contain sufficient information to answer this question.",
+      "actual_pages": [],
+      "actual_evidence": [],
+      "actual_status": "insufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 5367.59,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "ca910e95e4db4d9ca991bd898766a409",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 82.67,
+        "parse_ms": 3582.99,
+        "ocr_ms": 20.18,
+        "ingestion_ms": 3676.83,
+        "visual_ms": 13.07,
+        "embedding_ms": 33.11,
+        "index_ms": 62.34
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 24,
+      "document": "eval_charts.pdf",
+      "category": "insufficient",
+      "question": "What is the forecast revenue for 2027?",
+      "expected_answer": "Insufficient information",
+      "answer_groups": [],
+      "expected_pages": [],
+      "expected_evidence": [],
+      "expected_status": "insufficient",
+      "actual_answer": "The document does not contain sufficient information to answer this question.",
+      "actual_pages": [],
+      "actual_evidence": [],
+      "actual_status": "insufficient",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 7011.23,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "81ae9e40d3aa42c19e6525499b11ac0c",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 107.99,
+        "parse_ms": 6680.17,
+        "ocr_ms": 3037.61,
+        "ingestion_ms": 6803.37,
+        "visual_ms": 9483.49,
+        "embedding_ms": 370.59,
+        "index_ms": 407.08
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    },
+    {
+      "id": 25,
+      "document": "eval_finance.pdf",
+      "category": "ambiguous",
+      "question": "What is the value?",
+      "expected_answer": "Clarification of metric, entity or period",
+      "answer_groups": [],
+      "expected_pages": [],
+      "expected_evidence": [],
+      "expected_status": "ambiguous",
+      "actual_answer": "The question 'What is the value?' is too vague as the document contains multiple values including revenue for 2024 and 2025, and operating expenses for 2025. Please specify which value you are looking for.",
+      "actual_pages": [],
+      "actual_evidence": [],
+      "actual_status": "ambiguous",
+      "answer_correct": true,
+      "source_correct": true,
+      "evidence_correct": true,
+      "passed": true,
+      "latency_ms": 1754.6,
+      "estimated_cost_usd": null,
+      "execution_status": "executed",
+      "doc_id": "ca910e95e4db4d9ca991bd898766a409",
+      "model": "gemini-3.5-flash-lite",
+      "calculation": null,
+      "warnings": [],
+      "doc_timings": {
+        "render_ms": 82.67,
+        "parse_ms": 3582.99,
+        "ocr_ms": 20.18,
+        "ingestion_ms": 3676.83,
+        "visual_ms": 13.07,
+        "embedding_ms": 33.11,
+        "index_ms": 62.34
+      },
+      "visual_status": "ready",
+      "manual_review_required": false
+    }
+  ],
+  "run_notes": [
+    "Initial run: 23/25 passed. Question 7 hit provider HTTP 429; rerun passed, and its previous failed attempt is retained.",
+    "Question 15 passed answer and source checks; evidence was accepted after explicit inspection of its cited diagram image. Automatic evidence result is retained separately.",
+    "This is a small synthetic evaluation, not a claim about arbitrary real-world PDFs. Cost remains null because model pricing was not configured."
+  ]
+}
