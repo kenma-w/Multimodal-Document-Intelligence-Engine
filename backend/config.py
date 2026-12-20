@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     max_file_size_mb: int = Field(default=50, gt=0)
     max_pages: int = Field(default=100, gt=0)
     top_k: int = Field(default=8, gt=0)
+    ingestion_queue_size: int = Field(default=3, gt=0)
+    parse_timeout_seconds: int = Field(default=300, gt=0)
+    render_dpi: int = Field(default=120, ge=72, le=200)
     data_dir: Path = ROOT / "data"
     frontend_origin: AnyHttpUrl = AnyHttpUrl("http://localhost:5173")
     gemini_input_usd_per_million: float | None = Field(default=None, ge=0)
