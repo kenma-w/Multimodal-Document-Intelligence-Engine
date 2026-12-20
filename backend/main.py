@@ -16,8 +16,10 @@ from starlette.concurrency import run_in_threadpool
 
 from backend.config import Settings
 from backend.parser import InvalidPDF, Parser, validate_pdf
+from backend.calculations import EvidenceError
+from backend.reasoning import ModelError, Reasoner
 from backend.retrieval import IndexUnavailable, InvalidQuery, Retriever
-from backend.schemas import Document, SearchRequest, UploadResult
+from backend.schemas import AnswerResponse, AskRequest, Document, SearchRequest, UploadResult
 from backend.storage import Store
 from backend.visuals import VisualProcessor
 
@@ -39,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         visuals = VisualProcessor(settings)
         retriever = Retriever(settings)
         app.state.retriever = retriever
+        app.state.reasoner = Reasoner(settings, retriever)
         queue = asyncio.Queue(maxsize=settings.ingestion_queue_size)
         app.state.store = store
         app.state.queue = queue
@@ -227,6 +230,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not path.is_file():
             raise HTTPException(409, "Visual extraction is not available yet.")
         return FileResponse(path, media_type="application/json")
+
+    @app.post("/api/documents/{doc_id}/ask", response_model=AnswerResponse)
+    def ask(doc_id: str, request: AskRequest):
+        doc = get_doc(doc_id)
+        if (doc.status != "ready" or doc.index_status != "ready"
+                or doc.visual_status in ("pending", "processing")):
+            raise HTTPException(409, "Document ingestion and indexing must complete before asking questions.")
+        try:
+            return app.state.reasoner.ask(app.state.store, doc_id, request.question)
+        except IndexUnavailable as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except InvalidQuery as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except ModelError as exc:
+            log.warning("answer_service_failed doc_id=%s status=%s", doc_id, exc.status)
+            raise HTTPException(exc.status, str(exc)) from None
+        except EvidenceError:
+            raise HTTPException(409, "Stored evidence is invalid. Retry processing and indexing this document.") from None
+        except FileNotFoundError:
+            raise HTTPException(409, "Document evidence is missing. Retry document processing.") from None
+        except Exception as exc:
+            log.error("answer_failed doc_id=%s error_type=%s", doc_id, type(exc).__name__)
+            raise HTTPException(503, "Question processing failed. Check server logs and retry.") from None
 
     @app.get("/api/documents/{doc_id}/regions/{region_id}/image")
     def region_image(doc_id: str, region_id: str):

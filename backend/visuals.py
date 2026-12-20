@@ -129,8 +129,8 @@ def check_labels(description: VisualDescription):
             raise ValueError("An exact value does not match its printed label.")
 
 
-def request_schema() -> dict:
-    schema = VisualDescription.model_json_schema()
+def request_schema(schema_type=VisualDescription) -> dict:
+    schema = schema_type.model_json_schema()
 
     def simplify(node):
         if isinstance(node, dict):

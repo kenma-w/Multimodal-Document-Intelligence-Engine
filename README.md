@@ -4,7 +4,7 @@ A document question-answering project for text, tables, charts, diagrams and sca
 
 ## Current implementation
 
-Steps 1 through 4 provide PDF ingestion, multimodal extraction and hybrid retrieval: validation, duplicate detection, background processing, layout extraction, selective OCR, structured tables, rendered pages, chart and diagram descriptions, embeddings and persistent document indexes. Question answering and the React frontend follow in subsequent validated steps. No question-answering evaluation has run yet.
+Steps 1 through 5 provide the backend: PDF ingestion, multimodal extraction, hybrid retrieval, grounded question answering, numerical calculations and evidence validation. The React frontend, broader evaluation and final cleanup remain. Seven live answer cases have been checked; the full assignment evaluation has not run yet.
 
 ```mermaid
 flowchart LR
@@ -27,6 +27,11 @@ flowchart LR
     Vectors --> Hybrid
     Lexical --> Hybrid
     Hybrid --> Evidence[Ranked evidence and nearby context]
+    Evidence --> Plan[Gemini answer or calculation plan with relevant images]
+    Plan --> Ground[Validate source IDs, quotes, cells, values and units]
+    Ground --> Arithmetic[Deterministic Decimal calculations when needed]
+    Arithmetic --> Support[Gemini evidence support check]
+    Support --> Answer[Answer with sources, abstention or clarification]
     API --> Data
     Env[Environment or .env] --> Config[Validated settings]
     Config --> API
@@ -42,7 +47,7 @@ python -m venv .venv
 Copy-Item .env.example .env
 ```
 
-Calling the virtual environment's Python directly avoids PowerShell activation policy restrictions. Dependencies include FastAPI, Pydantic, Uvicorn, PyMuPDF, Docling, ONNX Runtime, Sentence Transformers, FAISS and the official Google Gen AI SDK. Installing Docling and PyTorch requires a substantial initial download. The first upload also downloads local layout, table and OCR model weights. Later uploads reuse cached models. Local ingestion works without Gemini; visual understanding requires `GEMINI_API_KEY`.
+Calling the virtual environment's Python directly avoids PowerShell activation policy restrictions. Dependencies include FastAPI, Pydantic, Uvicorn, PyMuPDF, Docling, ONNX Runtime, Sentence Transformers, FAISS and the official Google Gen AI SDK. Installing Docling and PyTorch requires a substantial initial download. The first upload also downloads local layout, table and OCR model weights. Later uploads reuse cached models. Local ingestion and search work without Gemini; visual understanding and question answering require `GEMINI_API_KEY`.
 
 `requirements.txt` pins direct dependencies; `requirements.lock` constrains the complete resolved environment. Both files are needed for installation.
 
@@ -71,7 +76,7 @@ Use Swagger's `POST /api/documents` to upload a PDF, or:
 curl.exe -F "file=@C:/path/report.pdf;type=application/pdf" http://127.0.0.1:8000/api/documents
 ```
 
-New uploads return HTTP 202 with a generated `doc_id` and `processing` status. Poll `GET /api/documents/{doc_id}` until status becomes `ready` or `failed`. `ready` means local ingestion completed; also check `visual_status` for multimodal extraction and `index_status` for retrieval. Indexes progress from `pending` through `processing` to `ready` or `failed`. Existing documents without an index show `missing`. Question answering is not implemented yet. Duplicate files return HTTP 200 and `duplicate: true`. Failed ingestion duplicates retain their error; delete and re-upload them to retry.
+New uploads return HTTP 202 with a generated `doc_id` and `processing` status. Poll `GET /api/documents/{doc_id}` until status becomes `ready` or `failed`. `ready` means local ingestion completed; also check `visual_status` for multimodal extraction and `index_status` for retrieval. Indexes progress from `pending` through `processing` to `ready` or `failed`. Existing documents without an index show `missing`. Questions require completed ingestion and a ready index. Duplicate files return HTTP 200 and `duplicate: true`. Failed ingestion duplicates retain their error; delete and re-upload them to retry.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -85,6 +90,7 @@ New uploads return HTTP 202 with a generated `doc_id` and `processing` status. P
 | GET | `/api/documents/{doc_id}/regions/{region_id}/image` | Preview the supporting visual crop |
 | POST | `/api/documents/{doc_id}/index` | Build, validate or retry the document index |
 | POST | `/api/documents/{doc_id}/search` | Retrieve evidence for a query |
+| POST | `/api/documents/{doc_id}/ask` | Answer a document question with validated source evidence |
 
 Page numbers are one-based. Bounding boxes use PDF points with the origin at the top left. Images have a maximum edge of 2400 pixels. Tables preserve cell row/column offsets, spans, header flags, header text and source pages in JSON, alongside Markdown. Potential adjacent-page table continuations are linked as candidates; tables remain separate to avoid silently merging unrelated content. Page images and region bounds remain available for later multimodal fallback.
 
@@ -122,6 +128,24 @@ Send that body to `/api/documents/{doc_id}/search` using Swagger. Results contai
 
 Indexes use complete generation folders and an atomically replaced manifest. The manifest records the source content hash, chunk settings, embedding model, available cached model revision, dimension and file checksums. Unchanged content reuses existing vectors; model or source changes require reindexing. Missing, stale or damaged indexes return HTTP 409 with retry instructions. Completed indexes survive server restart without reparsing PDFs or regenerating document embeddings. Previous or interrupted generation folders remain until document deletion.
 
+## Question answering
+
+In Swagger, send a request to `/api/documents/{doc_id}/ask`:
+
+```json
+{"question": "What is the profit, calculated as revenue minus operating expenses?"}
+```
+
+The response includes `answer`, `source_pages`, `evidence`, `evidence_status`, measured `latency_ms`, nullable `estimated_cost_usd`, model name, token usage and stage timings. Numerical answers also include validated operands and a deterministic calculation trace. Evidence contains stored passages, relevant table rows and headers, or visual observations with source image URLs and page bounds. Source pages come from validated evidence, not model-generated page numbers.
+
+The engine retrieves from the selected document, builds a bounded context and attaches relevant chart/diagram images. Gemini proposes cited claims or a calculation plan. The server validates source IDs, exact retrieved quotations, table coordinates and cells, visual data-point indices, numeric values, currencies, scales and page bounds. Chart extrema use min/max calculations. The server renders calculated answers itself and discards any accompanying model prose. A separate model check verifies factual support and whether the selected operands and operation answer the question, using the original relevant images.
+
+Python Decimal arithmetic supports sums, differences, multiplication, division, averages, percentages, percentage change, minimum/maximum and comparisons. A bounded sequence of steps supports expressions such as profit margin. Only validated document operands and earlier step results are allowed; no generated code or `eval` is executed. Compatible lakh/million and similar scales normalize for arithmetic. Incompatible currencies, missing units/scales and division by zero fail validation. Results display at most six decimal places; visual approximation flags are preserved.
+
+Missing evidence can trigger one extra retrieval round with up to two targeted queries. Invalid citations can trigger a correction round, within the same two-plan limit. Ambiguous questions request clarification; unsupported answers return empty evidence and `insufficient`. Citation existence alone never establishes answer correctness. Missing keys and model timeouts, rate limits or invalid responses return HTTP errors (503, 504, 429 or 502), not document abstention. Concurrent answer requests are bounded. No answer history is persisted yet.
+
+Question answering uses at most four relevant images and 32,000 context characters by default. Table aggregation queries expand relevant stored rows when they fit the budget; partial table shape/coverage is exposed to the model. Explicit visual questions abstain when no relevant image is available. Unknown pricing or response token usage yields null cost; a response requiring no model call has zero inference cost. Change `.env` pricing only after verifying the chosen model's rates.
+
 ## Verification and limitations
 
 The fast suite passed 29 checks, including upload limits, corrupt/encrypted PDFs, duplicates, persistence, interrupted jobs, queue saturation, API responsiveness, visual caching, exact-label consistency and retry handling. Three real local extraction tests passed for multi-column layout, merged headers, scanned invoice OCR and multi-page table provenance. One real Gemini 3.5 Flash integration test passed on generated chart and diagram pages: Q1-Q4 values were 10, 20, 15 and 30 USD million, and directed relationships were Client -> Gateway -> Database. That run took 207.48 seconds including retries. All 33 checks passed across those runs; `pip check` found no broken requirements. These checks do not establish question-answering accuracy across unseen documents.
@@ -130,13 +154,15 @@ A subsequent live multipart upload through Uvicorn completed local ingestion in 
 
 Step 4 passed 42 tests covering real MiniLM embeddings and FAISS retrieval relevance, invoice identifiers, source IDs, document isolation, index reuse, stale and damaged index rejection, long-text coverage, table row groups, headers and continuation context. Live searches correctly ranked revenue paraphrases, an exact invoice ID, the chart evidence on page 1 and the diagram evidence on page 2. Warm searches on the small validation PDFs took 9.96-16.99 ms. A real server restart retained the same index generations and file checksums, and search still worked without regenerating document embeddings. The Gemini integration test was not rerun for this step; the live visual searches used the actual Gemini descriptions already persisted in Step 3.
 
+The final Step 5 suite passed 78 tests, including real Gemini visual regression and a complete generated-PDF answer pipeline with cross-page profit, missing evidence and ambiguity. Seven live API cases passed: profit 40 INR million from pages 1 and 2; profit margin 33.333333%; Q4 revenue 30 USD million; Client -> Gateway -> Database relationships; a table total of 210 for 2025 North/South sales; CEO abstention; and vague-question clarification. Observed model-backed request times ranged from 2.94 to 25.70 seconds on these small samples; clarification without a model call took about 10 ms. These checks are not a broad accuracy benchmark.
+
 OCR currently uses the English recognizer. Low-resolution scans, handwriting and complex tables may fail; pages with little readable text carry a warning for visual review. A table with provenance spanning several pages retains all source pages but leaves ambiguous cell page numbers null. More representative documents and cell-level visual validation are needed before claiming broad merged-cell support. Docling emits upstream deprecation warnings during integration tests. Processing timings include cold model initialization and downloads when applicable; the configured parsing timeout is managed by Docling, not a hard process-kill deadline.
 
 Visual region detection is heuristic and can miss or over-group graphics. Page-level scan fallback costs more than a tight crop. Blurry labels and small crop text remain limitations; higher-resolution targeted rendering and broader visual evaluation are future improvements. Visual descriptions remain model-generated observations and can be wrong. Gemini schema requests omit large array bounds to fit the service's constraint budget; the bounds are still enforced locally.
 
-The compact English embedding model has a short context window. Exact FAISS search and BM25 are sufficient for the configured local document limits, but index files and lexical counts are read on each query. Larger collections would benefit from bounded in-memory index caching. Context expansion and the semantic cutoff are heuristics, not evidence sufficiency checks. Broader relevance evaluation, targeted secondary retrieval and grounded answering follow in the reasoning and evaluation steps.
+The compact English embedding model has a short context window. Exact FAISS search and BM25 are sufficient for the configured local document limits, but index files and lexical counts are read on each query. Larger collections would benefit from bounded in-memory index caching. Context expansion and the semantic cutoff are heuristics, not evidence sufficiency checks. Retrieval can miss relevant facts, and bounded context can make global table/page aggregation incomplete. Broader relevance and answer evaluation remains necessary.
 
-Gemini 3.8 Flash returned repeated HTTP 503 responses and timeouts during testing; Gemini 3.5 Flash passed and is the default. External image requests were slow and occasionally required retries. Latency and model availability remain provider-dependent; successful region checkpoints prevent repeating completed work. Broader testing of line, pie, grouped and stacked charts remains part of the evaluation step.
+Gemini 3.8 Flash and, later, Gemini 3.5 Flash returned service errors or timeouts. Gemini 3.5 Flash-Lite passed the real visual and answer checks and is the current default. Latency and availability remain provider-dependent; failures surface explicitly. Model support checks can share errors with the original model and do not prove correctness. Complex unit algebra and currency conversion are unsupported; multiplication of multiple dimensioned quantities is rejected. Broader testing of line, pie, grouped and stacked charts remains part of the evaluation step.
 
 ## Configuration
 
@@ -144,8 +170,8 @@ Configuration loads from the root `.env` file, with environment variables taking
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | Empty | Required for future multimodal processing; health works without it |
-| `GEMINI_MODEL` | `gemini-3.5-flash` | Configurable multimodal model |
+| `GEMINI_API_KEY` | Empty | Required for visual processing and answers; health and local search work without it |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Configurable multimodal model |
 | `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Local embedding model |
 | `MAX_FILE_SIZE_MB` | `50` | Upload limit |
 | `MAX_PAGES` | `100` | Document page limit |
@@ -161,13 +187,16 @@ Configuration loads from the root `.env` file, with environment variables taking
 | `GEMINI_TIMEOUT_SECONDS` | `90` | Timeout per Gemini request |
 | `GEMINI_ATTEMPTS` | `3` | Maximum attempts for transient failures or invalid output |
 | `GEMINI_THINKING_LEVEL` | `LOW` | Visual extraction effort; use `default` for models without thinking-level support |
+| `ANSWER_CONCURRENCY` | `2` | Maximum simultaneous answer requests |
+| `ANSWER_MAX_IMAGES` | `4` | Relevant source images per answer request |
+| `ANSWER_CONTEXT_CHARS` | `32000` | Maximum serialized evidence context |
 | `DATA_DIR` | `data` | Local runtime storage |
 | `FRONTEND_ORIGIN` | `http://localhost:5173` | Allowed browser origin |
 | `GEMINI_INPUT_USD_PER_MILLION` | Unset | Optional verified input token price |
 | `GEMINI_OUTPUT_USD_PER_MILLION` | Unset | Optional verified output token price |
 
-The default model is listed in [Google's model lifecycle documentation](https://docs.cloud.google.com/gemini/platform/models/model-versions). Actual access will be checked when integrating Gemini. Pricing remains unset until verified; unknown costs must be reported as null.
+The default model is listed in [Google's model lifecycle documentation](https://docs.cloud.google.com/gemini/platform/models/model-versions) and was tested with the configured key. Pricing remains unset until verified; unknown costs are reported as null.
 
 ## Next steps
 
-Grounded reasoning, the React frontend, evaluation and final cleanup follow in that order. Each step requires user validation before implementation continues. This version does not yet answer questions.
+The backend checkpoint is complete. The React frontend, expanded evaluation/reliability work and final cleanup remain. Work is paused at the user's request.

@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: SecretStr = SecretStr("")
-    gemini_model: str = Field(default="gemini-3.5-flash", min_length=1)
+    gemini_model: str = Field(default="gemini-3.5-flash-lite", min_length=1)
     embedding_model: str = Field(
         default="sentence-transformers/all-MiniLM-L6-v2", min_length=1
     )
@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     gemini_timeout_seconds: int = Field(default=90, ge=5, le=180)
     gemini_attempts: int = Field(default=3, ge=1, le=5)
     gemini_thinking_level: Literal["LOW", "MEDIUM", "HIGH", "default"] = "LOW"
+    answer_concurrency: int = Field(default=2, ge=1, le=4)
+    answer_max_images: int = Field(default=4, ge=1, le=6)
+    answer_context_chars: int = Field(default=32000, ge=4000, le=80000)
     data_dir: Path = ROOT / "data"
     frontend_origin: AnyHttpUrl = AnyHttpUrl("http://localhost:5173")
     gemini_input_usd_per_million: float | None = Field(default=None, ge=0)
