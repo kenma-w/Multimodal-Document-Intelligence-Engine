@@ -1,0 +1,30 @@
+from pathlib import Path
+
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=ROOT / ".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = Field(default="gemini-3.8-flash", min_length=1)
+    embedding_model: str = Field(
+        default="sentence-transformers/all-MiniLM-L6-v2", min_length=1
+    )
+    max_file_size_mb: int = Field(default=50, gt=0)
+    max_pages: int = Field(default=100, gt=0)
+    top_k: int = Field(default=8, gt=0)
+    data_dir: Path = ROOT / "data"
+    frontend_origin: AnyHttpUrl = AnyHttpUrl("http://localhost:5173")
+    gemini_input_usd_per_million: float | None = Field(default=None, ge=0)
+    gemini_output_usd_per_million: float | None = Field(default=None, ge=0)
+
+    @field_validator("data_dir")
+    @classmethod
+    def resolve_data_dir(cls, path: Path) -> Path:
+        return (ROOT / path).resolve()
