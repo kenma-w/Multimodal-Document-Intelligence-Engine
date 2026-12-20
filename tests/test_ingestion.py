@@ -8,6 +8,17 @@ from fastapi.testclient import TestClient
 from backend.config import Settings
 from backend.main import create_app
 from backend.parser import Parser, validate_pdf
+from backend.retrieval import Retriever
+
+
+@pytest.fixture(autouse=True)
+def local_index(monkeypatch):
+    def build(self, store, doc_id):
+        doc = store.get(doc_id)
+        doc.index_status = "ready"
+        store.save(doc)
+
+    monkeypatch.setattr(Retriever, "build", build)
 
 
 def make_pdf(pages=1):
@@ -38,7 +49,7 @@ def upload(client, data=None):
 def wait_ready(client, doc_id):
     for _ in range(100):
         doc = client.get(f"/api/documents/{doc_id}").json()
-        if doc["status"] != "processing":
+        if doc["status"] == "failed" or (doc["status"] == "ready" and doc["index_status"] not in ("pending", "processing")):
             return doc
         time.sleep(0.01)
     pytest.fail("Ingestion did not finish")

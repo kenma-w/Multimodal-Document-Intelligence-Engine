@@ -16,7 +16,8 @@ from starlette.concurrency import run_in_threadpool
 
 from backend.config import Settings
 from backend.parser import InvalidPDF, Parser, validate_pdf
-from backend.schemas import Document, UploadResult
+from backend.retrieval import IndexUnavailable, InvalidQuery, Retriever
+from backend.schemas import Document, SearchRequest, UploadResult
 from backend.storage import Store
 from backend.visuals import VisualProcessor
 
@@ -36,6 +37,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         store.recover()
         parser = Parser(settings)
         visuals = VisualProcessor(settings)
+        retriever = Retriever(settings)
+        app.state.retriever = retriever
         queue = asyncio.Queue(maxsize=settings.ingestion_queue_size)
         app.state.store = store
         app.state.queue = queue
@@ -50,8 +53,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     stage, doc_id = job
                     if stage == "ingestion":
                         await run_in_threadpool(parser.run, store, doc_id)
-                    if store.get(doc_id).status == "ready":
+                    if stage in ("ingestion", "visuals") and store.get(doc_id).status == "ready":
                         await run_in_threadpool(visuals.run, store, doc_id)
+                    if store.get(doc_id).status == "ready":
+                        await run_in_threadpool(retriever.build, store, doc_id)
+                    else:
+                        doc = store.get(doc_id)
+                        doc.index_status = "failed"
+                        doc.index_error = "Indexing requires successful document ingestion."
+                        await run_in_threadpool(store.save, doc)
                 except Exception:
                     log.exception("document_worker_failed job=%s", job)
                 finally:
@@ -121,6 +131,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 if app.state.queue.full():
                     raise HTTPException(429, "The processing queue is full. Try again shortly.", headers={"Retry-After": "10"})
                 doc = await run_in_threadpool(store.create, temp, name, digest.hexdigest(), pages)
+                doc.index_status = "pending"
+                await run_in_threadpool(store.save, doc)
                 app.state.queue.put_nowait(("ingestion", doc.doc_id))
             return UploadResult(**doc.model_dump())
         finally:
@@ -138,7 +150,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.delete("/api/documents/{doc_id}", status_code=204)
     def delete(doc_id: str):
         doc = get_doc(doc_id)
-        if doc.status == "processing" or doc.visual_status in ("pending", "processing"):
+        if (doc.status == "processing" or doc.visual_status in ("pending", "processing")
+                or doc.index_status in ("pending", "processing")):
             raise HTTPException(409, "The document is still processing.")
         app.state.store.delete(doc_id)
 
@@ -163,15 +176,49 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(503, "Configure GEMINI_API_KEY and restart the server.")
         async with app.state.upload_lock:
             doc = get_doc(doc_id)
-            if doc.status != "ready" or doc.visual_status in ("pending", "processing"):
+            if (doc.status != "ready" or doc.visual_status in ("pending", "processing")
+                    or doc.index_status in ("pending", "processing")):
                 raise HTTPException(409, "The document is still processing or ingestion failed.")
             if app.state.queue.full():
                 raise HTTPException(429, "The processing queue is full. Try again shortly.")
             doc.visual_status = "processing"
             doc.visual_error = None
+            doc.index_status = "pending"
             await run_in_threadpool(app.state.store.save, doc)
             app.state.queue.put_nowait(("visuals", doc_id))
         return doc
+
+    @app.post("/api/documents/{doc_id}/index", response_model=Document, status_code=202)
+    async def build_index(doc_id: str):
+        async with app.state.upload_lock:
+            doc = get_doc(doc_id)
+            if (doc.status != "ready" or doc.visual_status in ("pending", "processing")
+                    or doc.index_status in ("pending", "processing")):
+                raise HTTPException(409, "Document processing has not completed.")
+            if app.state.queue.full():
+                raise HTTPException(429, "The processing queue is full. Try again shortly.")
+            doc.index_status, doc.index_error = "pending", None
+            await run_in_threadpool(app.state.store.save, doc)
+            app.state.queue.put_nowait(("index", doc_id))
+        return doc
+
+    @app.post("/api/documents/{doc_id}/search")
+    def search(doc_id: str, request: SearchRequest):
+        doc = get_doc(doc_id)
+        if (doc.status != "ready" or doc.index_status != "ready"
+                or doc.visual_status in ("pending", "processing")):
+            raise HTTPException(409, "Index is not ready. Wait for processing or use POST /api/documents/{doc_id}/index.")
+        try:
+            return app.state.retriever.search(
+                app.state.store, doc_id, request.query, request.top_k, request.expand_context,
+            )
+        except IndexUnavailable as exc:
+            raise HTTPException(409, str(exc)) from exc
+        except InvalidQuery as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except Exception as exc:
+            log.error("search_failed doc_id=%s error_type=%s", doc_id, type(exc).__name__)
+            raise HTTPException(503, "Retrieval failed. Check embedding model availability and server logs.") from None
 
     @app.get("/api/documents/{doc_id}/visuals")
     def visual_regions(doc_id: str):

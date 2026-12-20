@@ -4,7 +4,7 @@ A document question-answering project for text, tables, charts, diagrams and sca
 
 ## Current implementation
 
-Steps 1 through 3 provide PDF ingestion and multimodal extraction: validation, duplicate detection, background processing, layout extraction, selective OCR, structured tables, rendered pages, chart and diagram descriptions, and persistent evidence. Retrieval, question answering and the React frontend follow in subsequent validated steps. No question-answering evaluation has run yet.
+Steps 1 through 4 provide PDF ingestion, multimodal extraction and hybrid retrieval: validation, duplicate detection, background processing, layout extraction, selective OCR, structured tables, rendered pages, chart and diagram descriptions, embeddings and persistent document indexes. Question answering and the React frontend follow in subsequent validated steps. No question-answering evaluation has run yet.
 
 ```mermaid
 flowchart LR
@@ -20,6 +20,13 @@ flowchart LR
     Regions --> Gemini[Gemini structured image understanding]
     Gemini --> ValidateVisual[Validate descriptions and numeric labels]
     ValidateVisual --> Data
+    Data --> Chunks[Layout-aware chunks with source evidence]
+    Chunks --> Vectors[Sentence Transformers and FAISS]
+    Chunks --> Lexical[BM25 lexical index]
+    Query[Document-scoped search] --> Hybrid[Reciprocal-rank fusion]
+    Vectors --> Hybrid
+    Lexical --> Hybrid
+    Hybrid --> Evidence[Ranked evidence and nearby context]
     API --> Data
     Env[Environment or .env] --> Config[Validated settings]
     Config --> API
@@ -64,7 +71,7 @@ Use Swagger's `POST /api/documents` to upload a PDF, or:
 curl.exe -F "file=@C:/path/report.pdf;type=application/pdf" http://127.0.0.1:8000/api/documents
 ```
 
-New uploads return HTTP 202 with a generated `doc_id` and `processing` status. Poll `GET /api/documents/{doc_id}` until status becomes `ready` or `failed`. `ready` means local ingestion completed; also check `visual_status` for multimodal extraction. It progresses from `pending` through `processing` to `ready`, `failed` or `unavailable`. Retrieval and question answering are not implemented yet. Duplicate files return HTTP 200 and `duplicate: true`. Failed ingestion duplicates retain their error; delete and re-upload them to retry.
+New uploads return HTTP 202 with a generated `doc_id` and `processing` status. Poll `GET /api/documents/{doc_id}` until status becomes `ready` or `failed`. `ready` means local ingestion completed; also check `visual_status` for multimodal extraction and `index_status` for retrieval. Indexes progress from `pending` through `processing` to `ready` or `failed`. Existing documents without an index show `missing`. Question answering is not implemented yet. Duplicate files return HTTP 200 and `duplicate: true`. Failed ingestion duplicates retain their error; delete and re-upload them to retry.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -76,6 +83,8 @@ New uploads return HTTP 202 with a generated `doc_id` and `processing` status. P
 | GET | `/api/documents/{doc_id}/content` | Inspect extracted text, tables and visual regions |
 | GET / POST | `/api/documents/{doc_id}/visuals` | Inspect visual results / enqueue visual extraction or retry |
 | GET | `/api/documents/{doc_id}/regions/{region_id}/image` | Preview the supporting visual crop |
+| POST | `/api/documents/{doc_id}/index` | Build, validate or retry the document index |
+| POST | `/api/documents/{doc_id}/search` | Retrieve evidence for a query |
 
 Page numbers are one-based. Bounding boxes use PDF points with the origin at the top left. Images have a maximum edge of 2400 pixels. Tables preserve cell row/column offsets, spans, header flags, header text and source pages in JSON, alongside Markdown. Potential adjacent-page table continuations are linked as candidates; tables remain separate to avoid silently merging unrelated content. Page images and region bounds remain available for later multimodal fallback.
 
@@ -91,15 +100,41 @@ Successful regions are checkpointed and reused for retries with the same documen
 
 Per-region latency, model name and available token usage are recorded. `visual_cost_usd` stays null unless pricing and token counts are available; configured output pricing includes reported thinking tokens. Cached-token pricing is not configured, so responses with cached-token usage have unknown cost. This field describes known recorded API responses, not a billing statement. Pricing is not hardcoded. HTTP retries are limited to transient failures, and permanent errors stop immediately. Document instructions are treated as untrusted data; model tool execution is disabled.
 
+## Retrieval
+
+New uploads are indexed automatically after visual processing. Existing documents can use `POST /api/documents/{doc_id}/index`; it does not rerun parsing or Gemini. If visual processing failed or is unavailable, the index uses the available extracted content and search reports a warning. Retrying visuals also rebuilds the index after content changes.
+
+Native text chunks retain exact source substrings, character offsets and original block bounds. Nearby paragraphs can share a chunk when their page, heading and column geometry agree. Small tables stay whole. Large tables split by row groups with repeated headers; merged row spans stay together, and original cells, units, spans and source pages remain attached. Generated row text is marked `text_origin: table_cells` and does not claim character offsets into the original table Markdown. Meaningful, readable visual descriptions retain their source crop and structured observations.
+
+The model tokenizer limits embedding inputs to its context window (256 tokens for the default MiniLM model), with configurable chunk size and capped overlap. Heading context is included without duplicating a heading at the start of the chunk. Original evidence is preserved separately from embedding text. The first index may download embedding weights; subsequent loads prefer the local model cache with remote code execution disabled.
+
+Normalized embeddings use FAISS inner-product search for cosine similarity. BM25 supplies lexical matches for exact terms, numeric values and identifiers. Reciprocal-rank fusion combines both rankings, with stronger lexical matches breaking tied fusion scores. Duplicate results are removed, then a bounded number of nearby chunks and candidate table continuations can expand context. Search uses only the selected document and makes no Gemini calls.
+
+```json
+{
+  "query": "Which quarter recorded the largest revenue?",
+  "top_k": 3,
+  "expand_context": true
+}
+```
+
+Send that body to `/api/documents/{doc_id}/search` using Swagger. Results contain chunk IDs, page numbers, original evidence IDs, text or table cells, image references, ranking scores and measured retrieval latency. Entries marked `context` were added by expansion rather than ranking. These are retrieved sources, not a generated answer. Scores indicate ranking rather than answer confidence, and weak matches can still require abstention during reasoning. Queries beyond the model's token window are rejected rather than silently truncated.
+
+Indexes use complete generation folders and an atomically replaced manifest. The manifest records the source content hash, chunk settings, embedding model, available cached model revision, dimension and file checksums. Unchanged content reuses existing vectors; model or source changes require reindexing. Missing, stale or damaged indexes return HTTP 409 with retry instructions. Completed indexes survive server restart without reparsing PDFs or regenerating document embeddings. Previous or interrupted generation folders remain until document deletion.
+
 ## Verification and limitations
 
 The fast suite passed 29 checks, including upload limits, corrupt/encrypted PDFs, duplicates, persistence, interrupted jobs, queue saturation, API responsiveness, visual caching, exact-label consistency and retry handling. Three real local extraction tests passed for multi-column layout, merged headers, scanned invoice OCR and multi-page table provenance. One real Gemini 3.5 Flash integration test passed on generated chart and diagram pages: Q1-Q4 values were 10, 20, 15 and 30 USD million, and directed relationships were Client -> Gateway -> Database. That run took 207.48 seconds including retries. All 33 checks passed across those runs; `pip check` found no broken requirements. These checks do not establish question-answering accuracy across unseen documents.
 
 A subsequent live multipart upload through Uvicorn completed local ingestion in 13.28 seconds and visual processing in 24.54 seconds. Both source crops returned HTTP 200, and the actual visual outputs matched the generated chart values and directed diagram relationships. Pricing was unset, so the estimated visual cost remained null.
 
+Step 4 passed 42 tests covering real MiniLM embeddings and FAISS retrieval relevance, invoice identifiers, source IDs, document isolation, index reuse, stale and damaged index rejection, long-text coverage, table row groups, headers and continuation context. Live searches correctly ranked revenue paraphrases, an exact invoice ID, the chart evidence on page 1 and the diagram evidence on page 2. Warm searches on the small validation PDFs took 9.96-16.99 ms. A real server restart retained the same index generations and file checksums, and search still worked without regenerating document embeddings. The Gemini integration test was not rerun for this step; the live visual searches used the actual Gemini descriptions already persisted in Step 3.
+
 OCR currently uses the English recognizer. Low-resolution scans, handwriting and complex tables may fail; pages with little readable text carry a warning for visual review. A table with provenance spanning several pages retains all source pages but leaves ambiguous cell page numbers null. More representative documents and cell-level visual validation are needed before claiming broad merged-cell support. Docling emits upstream deprecation warnings during integration tests. Processing timings include cold model initialization and downloads when applicable; the configured parsing timeout is managed by Docling, not a hard process-kill deadline.
 
 Visual region detection is heuristic and can miss or over-group graphics. Page-level scan fallback costs more than a tight crop. Blurry labels and small crop text remain limitations; higher-resolution targeted rendering and broader visual evaluation are future improvements. Visual descriptions remain model-generated observations and can be wrong. Gemini schema requests omit large array bounds to fit the service's constraint budget; the bounds are still enforced locally.
+
+The compact English embedding model has a short context window. Exact FAISS search and BM25 are sufficient for the configured local document limits, but index files and lexical counts are read on each query. Larger collections would benefit from bounded in-memory index caching. Context expansion and the semantic cutoff are heuristics, not evidence sufficiency checks. Broader relevance evaluation, targeted secondary retrieval and grounded answering follow in the reasoning and evaluation steps.
 
 Gemini 3.8 Flash returned repeated HTTP 503 responses and timeouts during testing; Gemini 3.5 Flash passed and is the default. External image requests were slow and occasionally required retries. Latency and model availability remain provider-dependent; successful region checkpoints prevent repeating completed work. Broader testing of line, pie, grouped and stacked charts remains part of the evaluation step.
 
@@ -115,6 +150,9 @@ Configuration loads from the root `.env` file, with environment variables taking
 | `MAX_FILE_SIZE_MB` | `50` | Upload limit |
 | `MAX_PAGES` | `100` | Document page limit |
 | `TOP_K` | `8` | Retrieval limit |
+| `CHUNK_TOKENS` | `180` | Target token count, capped by the embedding model's context window |
+| `CHUNK_OVERLAP` | `24` | Token overlap, capped at one third of the effective window |
+| `SEMANTIC_MIN_SCORE` | `0.2` | Minimum cosine score for semantic candidates; not an answer-confidence threshold |
 | `INGESTION_QUEUE_SIZE` | `3` | Maximum waiting uploads, plus one active job |
 | `PARSE_TIMEOUT_SECONDS` | `300` | Docling conversion timeout |
 | `RENDER_DPI` | `120` | Page image resolution, from 72 to 200 DPI |
@@ -132,4 +170,4 @@ The default model is listed in [Google's model lifecycle documentation](https://
 
 ## Next steps
 
-Hybrid retrieval, grounded reasoning, the React frontend, evaluation and final cleanup follow in that order. Each step requires user validation before implementation continues. This version does not yet answer questions.
+Grounded reasoning, the React frontend, evaluation and final cleanup follow in that order. Each step requires user validation before implementation continues. This version does not yet answer questions.

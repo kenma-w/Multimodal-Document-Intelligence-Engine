@@ -76,6 +76,10 @@ class Store:
                 doc.visual_status = "failed"
                 doc.visual_error = "Visual processing was interrupted. Retry visual processing."
                 self.save(doc)
+            if doc.index_status in ("pending", "processing"):
+                doc.index_status = "failed"
+                doc.index_error = "Index creation was interrupted. Retry indexing this document."
+                self.save(doc)
         for path in (self.root / "staging").glob("*.pdf"):
             path.unlink()
 

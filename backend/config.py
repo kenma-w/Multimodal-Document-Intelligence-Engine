@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,7 +19,10 @@ class Settings(BaseSettings):
     )
     max_file_size_mb: int = Field(default=50, gt=0)
     max_pages: int = Field(default=100, gt=0)
-    top_k: int = Field(default=8, gt=0)
+    top_k: int = Field(default=8, gt=0, le=20)
+    chunk_tokens: int = Field(default=180, ge=32, le=500)
+    chunk_overlap: int = Field(default=24, ge=0, le=100)
+    semantic_min_score: float = Field(default=0.2, ge=-1, le=1)
     ingestion_queue_size: int = Field(default=3, gt=0)
     parse_timeout_seconds: int = Field(default=300, gt=0)
     render_dpi: int = Field(default=120, ge=72, le=200)
@@ -37,3 +40,9 @@ class Settings(BaseSettings):
     @classmethod
     def resolve_data_dir(cls, path: Path) -> Path:
         return (ROOT / path).resolve()
+
+    @model_validator(mode="after")
+    def check_overlap(self):
+        if self.chunk_overlap >= self.chunk_tokens:
+            raise ValueError("CHUNK_OVERLAP must be smaller than CHUNK_TOKENS.")
+        return self

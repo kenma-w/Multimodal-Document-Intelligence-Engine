@@ -18,7 +18,7 @@ class Document(BaseModel):
     size_bytes: int
     page_count: int
     status: Literal["processing", "ready", "failed"]
-    stage: Literal["ingestion", "multimodal"] = "ingestion"
+    stage: Literal["ingestion", "multimodal", "retrieval"] = "ingestion"
     created_at: str
     pages: list[Page]
     warnings: list[str] = Field(default_factory=list)
@@ -30,6 +30,22 @@ class Document(BaseModel):
     visual_error: str | None = None
     visual_usage: list[dict] = Field(default_factory=list)
     visual_cost_usd: float | None = None
+    index_status: Literal["missing", "pending", "processing", "ready", "failed"] = "missing"
+    index_error: str | None = None
+    chunk_count: int = 0
+
+
+class SearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    top_k: int | None = Field(default=None, ge=1, le=20)
+    expand_context: bool = True
+
+    @model_validator(mode="after")
+    def check_query(self):
+        self.query = self.query.strip()
+        if not self.query:
+            raise ValueError("Query cannot be blank.")
+        return self
 
 
 class UploadResult(Document):
