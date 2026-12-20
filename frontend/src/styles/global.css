@@ -104,3 +104,7 @@ footer { display: flex; justify-content: space-between; padding: 22px 0; color: 
 @media (min-width: 1200px) { .document-panel { position: sticky; top: 18px; } }
 @media (max-width: 900px) { .app { padding: 0 18px; } .workspace { grid-template-columns: 1fr; } .preview { max-height: 70vh; } .header-label { display: none; } .answer-empty { padding: 24px; } }
 @media (max-width: 480px) { .app { padding: 0 10px; } .app-header { padding: 20px 6px; } h1 { font-size: 18px; } .panel-heading { padding: 14px; } .dropzone { margin: 16px; } .document-select { padding: 0 16px; } .question-form, .answer-card { padding: 18px; } .form-footer { align-items: flex-end; } .form-footer > span { max-width: 130px; } .primary { padding: 9px; font-size: 12px; } .preview { padding: 10px; } footer span { display: none; } }
+.demo-access { max-width: 520px; margin: 12vh auto; padding: 16px; }
+.demo-access h1 { font-size: 24px; margin: 0 0 12px; }
+.demo-access p { margin-bottom: 20px; }
+.demo-access input { width: 100%; padding: 12px; margin: 12px 0 20px; }

@@ -12,5 +12,5 @@ frontend/dist
 frontend/tests
 requirements.txt
 requirements.lock
-render.yaml
+deploy
 pytest.ini

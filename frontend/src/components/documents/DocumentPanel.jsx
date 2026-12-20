@@ -1,4 +1,4 @@
-import { apiUrl } from '../../services/api.js';
+import PdfLink from './PdfLink.jsx';
 import { status } from '../../utils/documents.js';
 import UploadZone from './UploadZone.jsx';
 
@@ -62,13 +62,7 @@ export default function DocumentPanel({
             />
             <strong>{status(doc)}</strong>
             <span>{doc.page_count} pages</span>
-            <a
-              href={apiUrl(`/api/documents/${selected}/file`)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open PDF ↗
-            </a>
+            <PdfLink docId={selected} />
           </div>
           {[
             doc.error,

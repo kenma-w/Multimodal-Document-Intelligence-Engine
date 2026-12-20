@@ -37,3 +37,7 @@ docs/
 
 .vercel
 .env*
+.secrets/
+.oci/
+*.pem
+*.key

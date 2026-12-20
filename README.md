@@ -2,7 +2,7 @@
 
 Upload a PDF and ask questions about its text, tables, charts, diagrams or scanned pages. Answers include source pages and passages, table cells or image regions. Unsupported questions return an explicit abstention; unclear questions request clarification.
 
-The local application is complete. Deployment targets are Vercel for the frontend and Render for the backend. Gemini credentials stay in the backend, and generated PDFs, images, indexes and secrets stay out of Git.
+The local application is complete. Deployment targets are Vercel for the frontend and a temporary Cloudflare tunnel to the local backend. Gemini credentials stay in the backend, and generated PDFs, images, indexes and secrets stay out of Git.
 
 ## Capabilities and stack
 
@@ -40,7 +40,7 @@ frontend/src/
   utils/               Document status helpers
   styles/              Shared application styles
 data/                  Generated PDFs, images, models and indexes; ignored
-render.yaml            Render backend configuration
+deploy/start-demo.ps1  Isolated, access-code-protected demo server
 frontend/vercel.json   Vercel frontend configuration
 ```
 
@@ -110,6 +110,7 @@ All settings are in `.env.example`; restart the backend after changes.
 | Setting | Default / behavior |
 | --- | --- |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Secret key; `gemini-3.5-flash-lite` |
+| `DEMO_ACCESS_TOKEN` | Optional access code; enabled by the isolated demo launcher |
 | `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` |
 | `MAX_FILE_SIZE_MB`, `MAX_PAGES` | 50 MB; 100 pages |
 | `TOP_K`, `CHUNK_TOKENS`, `CHUNK_OVERLAP` | 8 results; 180 tokens; 24-token overlap |
@@ -163,7 +164,7 @@ Check the installed Python dependencies from the repository root:
 
 From `frontend/`, run `npm.cmd run build` to verify the production bundle and `npm.cmd audit --omit=dev` to check production dependencies.
 
-Local validation covers 83 backend checks, including real Gemini visual/answer pipelines. The production build and real Edge browser checks also passed. A 25-question synthetic evaluation on six generated PDFs reached 25/25 after one rate-limit retry and one explicit visual evidence review. Those results describe that small validation run, not general accuracy on arbitrary PDFs. Test suites and evaluation assets are retained locally and excluded from GitHub.
+Local validation covers 84 backend checks, including real Gemini visual/answer pipelines. The production build and real Edge browser checks also passed. A 25-question synthetic evaluation on six generated PDFs reached 25/25 after one rate-limit retry and one explicit visual evidence review. Those results describe that small validation run, not general accuracy on arbitrary PDFs. Test suites and evaluation assets are retained locally and excluded from GitHub.
 
 ## Design choices and limits
 
@@ -177,26 +178,37 @@ PyMuPDF provides fast validation, rendering and coordinates; Docling provides re
 - Calculations include sum, subtraction, multiplication, division, average, percentage, percentage change, min/max and comparison. Complex dimensional algebra and currency conversion are unsupported. Incompatible currencies and division by zero are rejected; displayed results use at most six decimal places.
 - This is a single-process local application without authentication, tenant isolation or durable distributed jobs. JSON/FAISS are adequate for configured limits; larger use needs transactional storage, bounded index caching and durable workers. Interrupted index generations remain until document deletion. Docling's timeout is not a hard process-kill deadline.
 
-## Deploy to Vercel and Render
+## Temporary demo: Vercel and Cloudflare Tunnel
 
-The backend deployment configuration is in `render.yaml`; frontend configuration is in `frontend/vercel.json`. `VITE_API_URL` controls frontend requests, PDF links and evidence images. Leave it blank for the local Vite proxy. The backend uses one process because its queue, locks and document storage are local to that process.
+The frontend is hosted on Vercel. The backend runs on your Windows PC and is exposed through an account-free [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). This is a temporary demo, not an always-on cloud backend: the PC must stay awake and online, and both the backend and tunnel processes must keep running. A new tunnel gets a new hostname.
 
-### Render backend
+### Start the protected demo backend
 
-1. Connect this repository to Render as a Blueprint using `render.yaml`. The repository root is the backend build root. The configuration selects native Python 3.13.17 and CPU-only PyTorch/Torchvision, then installs the pinned requirements.
-2. Review the configured `1c-2g` instance (1 CPU, 2 GB RAM) and 5 GB persistent disk before approving paid hosting. Current [Render pricing](https://render.com/pricing) lists $25/month for compute and $0.25/GB/month for disks, before Gemini usage and any additional charges. This configuration is $26.25/month at those rates. It is a starting size, not a guarantee for every PDF; monitor memory during representative uploads. Render's 512 MB free instances lack persistent disk support and are unsuitable for this filesystem-based OCR/model pipeline.
-3. Set `GEMINI_API_KEY` privately in Render and `FRONTEND_ORIGIN` to the exact production Vercel origin, including `https://` and excluding a trailing slash. Neither secret nor origin is hardcoded in the Blueprint. The default Gemini model remains configurable.
-4. Deploy one service instance. The start command binds Uvicorn to `0.0.0.0:$PORT`; healthcheck path is `/health`. Verify the public Render URL returns `{"status":"ok"}` there. Automatic deploys are disabled in the Blueprint so publication remains deliberate.
+Use the existing Python environment and backend `.env` with `GEMINI_API_KEY` configured. From the repository root:
 
-The persistent disk mounts at `/var/data`. Documents are under `/var/data/documents`; Hugging Face, Torch and Docling caches also stay under `/var/data`. This preserves uploads and model downloads across replacement deployments. The first upload downloads weights and takes longer. Without a persistent disk, Render discards runtime files on restart/redeploy.
+```powershell
+.\deploy\start-demo.ps1 -FrontendOrigin 'https://YOUR_PROJECT.vercel.app'
+```
 
-### Vercel frontend
+The launcher starts port 8001, stores demo documents separately in ignored `tmp/demo/data`, and creates a random access code in ignored `tmp/demo/access-code.txt`. The regular local service on port 8000 and its existing library are separate. All demo endpoints except `/health` require the access code as a bearer credential. The key is never embedded in the frontend bundle or placed in image/PDF URLs.
 
-1. Import this repository with Framework set to Vite and Root Directory set to `frontend`. Build command: `npm run build`; output: `dist`; install: `npm ci`.
-2. Set Production `VITE_API_URL` to the backend HTTPS origin, such as `https://your-service.onrender.com`. It is a public URL, not a credential. Keep the Gemini API key exclusively on Render; never put it in any `VITE_` variable.
-3. Deploy the frontend, then set Render's `FRONTEND_ORIGIN` to the resulting stable Vercel origin and redeploy the backend. Rebuild the frontend whenever its API URL changes because Vite embeds the value at build time.
-4. Verify upload, processing, original PDF links, page previews, questions with citations, evidence images and deletion through the hosted frontend. Preview deployments require an explicitly permitted backend origin for cross-origin calls.
+Start the tunnel in a second terminal:
 
-If a provider's GitHub integration cannot access the repository, grant access through its dashboard or use its authenticated CLI. `.vercelignore` excludes backend files, runtime data, model caches and local environment files from Vercel CLI uploads. Tests and evaluation assets remain excluded from GitHub.
+```powershell
+cloudflared tunnel --url http://127.0.0.1:8001 --no-autoupdate --protocol http2
+```
 
-This application has a shared document library without authentication: visitors with API access can list, view, upload and remove documents. Use demo documents on a public instance. Private per-user documents require authentication and access controls.
+Copy the generated HTTPS `trycloudflare.com` origin. An unauthenticated request to `/api/documents` must return HTTP 401; `/health` returns API liveness only. Do not tunnel the regular unprotected port 8000.
+
+### Publish the Vercel frontend
+
+1. Use the Vite framework and Root Directory `frontend`. Build: `npm run build`; output: `dist`; install: `npm ci`.
+2. Set Production `VITE_API_URL` to the tunnel origin and `VITE_DEMO_AUTH=true`. These settings are public configuration. The Gemini key stays only on the PC's backend, and the demo code is entered by each authorized browser user.
+3. Deploy. Ensure the demo launcher's `FrontendOrigin` matches the final stable Vercel production origin. If necessary, stop the demo backend with Ctrl+C and restart it with that origin; keep the tunnel running against port 8001.
+4. Open the Vercel page and enter the code from `tmp/demo/access-code.txt`. Verify login, PDF upload, processing, page previews, original PDF opening, questions, citations, visual evidence and deletion. Sign out clears the code from that browser tab. Browsers retain it in session storage until sign-out or the session ends.
+
+The frontend sends authorization headers for API requests and loads protected images/PDFs through authenticated requests. CORS permits only the configured Vercel origin and the required headers. All holders of the shared demo code share this demo library; this is not per-user tenancy or a full account system. Use generated or nonsensitive demo PDFs.
+
+Stop the tunnel and demo backend with Ctrl+C when finished. Stopping either disconnects the public demo. After restarting the tunnel, update Vercel's `VITE_API_URL` and redeploy the frontend. Demo files remain under `tmp/demo/data`; deleting that folder removes this demo library only. To rotate access, stop the demo backend, delete `tmp/demo/access-code.txt`, restart it and share the new code privately.
+
+Hosting this way avoids creating paid cloud resources. Gemini usage is still subject to the account/model's quotas and pricing. Tests, evaluation assets, demo files, access codes and credentials remain excluded from GitHub. Backend and frontend source files remain under 200 lines.

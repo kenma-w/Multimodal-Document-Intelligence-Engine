@@ -1,5 +1,5 @@
 import CellTable from './CellTable.jsx';
-import { apiUrl } from '../../services/api.js';
+import ApiImage from '../documents/ApiImage.jsx';
 
 export default function Evidence({ item, onSource }) {
   return (
@@ -19,9 +19,9 @@ export default function Evidence({ item, onSource }) {
           onClick={() => onSource(item)}
           aria-label={`View ${item.type} evidence on page ${item.page}`}
         >
-          <img
+          <ApiImage
             loading="lazy"
-            src={apiUrl(item.image_url)}
+            path={item.image_url}
             alt={`${item.type} source on page ${item.page}`}
           />
         </button>

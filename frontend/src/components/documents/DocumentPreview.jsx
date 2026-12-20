@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { apiUrl } from '../../services/api.js';
+import ApiImage from './ApiImage.jsx';
 
 export default function DocumentPreview({
   doc,
@@ -99,9 +99,9 @@ export default function DocumentPreview({
       <div className="preview" ref={preview}>
         {meta && !imageError ? (
           <div className="page-image">
-            <img
+            <ApiImage
               key={`${doc.doc_id}-${page}`}
-              src={apiUrl(meta.image_url)}
+              path={meta.image_url}
               alt={`Page ${page} of ${doc.name}`}
               onError={() => setImageError(true)}
               onLoad={focusHighlight}

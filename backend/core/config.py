@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: SecretStr = SecretStr("")
+    demo_access_token: SecretStr = SecretStr("")
     gemini_model: str = Field(default="gemini-3.5-flash-lite", min_length=1)
     embedding_model: str = Field(
         default="sentence-transformers/all-MiniLM-L6-v2", min_length=1

@@ -1,5 +1,10 @@
 import WorkspacePage from './pages/WorkspacePage.jsx';
+import DemoGate from './components/layout/DemoGate.jsx';
 
 export default function App() {
-  return <WorkspacePage />;
+  return (
+    <DemoGate>
+      <WorkspacePage />
+    </DemoGate>
+  );
 }

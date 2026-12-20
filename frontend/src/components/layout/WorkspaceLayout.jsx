@@ -1,3 +1,5 @@
+import { demoAuth, signOut } from '../../services/api.js';
+
 export default function WorkspaceLayout({
   error,
   message,
@@ -15,6 +17,11 @@ export default function WorkspaceLayout({
           <p>Ask questions. Follow the evidence.</p>
         </div>
         <span className="header-label">PDF WORKSPACE</span>
+        {demoAuth && (
+          <button className="quiet" onClick={signOut}>
+            Sign out
+          </button>
+        )}
       </header>
       {error && (
         <div className="banner error" role="alert">
