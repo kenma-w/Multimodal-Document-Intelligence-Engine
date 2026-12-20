@@ -39,6 +39,10 @@ flowchart LR
 
 ## Setup
 
+The React frontend is available at http://127.0.0.1:5173. From `frontend/`, run `npm.cmd install` and `npm.cmd run dev` in a second terminal while the backend runs. `npm.cmd run build` creates the production bundle, and `npm.cmd run test:e2e` runs real Edge browser checks against the local services and the generated finance sample in `tmp/validation/finance.pdf`.
+
+The UI supports PDF upload and drag-and-drop, document selection/removal, processing status and retries, page preview/navigation, multiple questions, answer history, source links, highlighted bounds, visual crops, table cells and calculation traces. History is kept in the browser session's memory. The Vite development/preview proxy forwards `/api` to the local backend, keeping credentials on the backend. Desktop and mobile layouts passed a live browser check without JavaScript exceptions.
+
 Use Python 3.13 (tested on Windows). Run commands from the repository root:
 
 ```powershell
@@ -199,4 +203,4 @@ The default model is listed in [Google's model lifecycle documentation](https://
 
 ## Next steps
 
-The backend checkpoint is complete. The React frontend, expanded evaluation/reliability work and final cleanup remain. Work is paused at the user's request.
+The frontend is implemented. Expanded evaluation/reliability work and final cleanup are in progress. Deployment remains deferred.
